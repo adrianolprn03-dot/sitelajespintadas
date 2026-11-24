@@ -79,6 +79,7 @@ export const REVALIDATE_GROUPS = {
         "/transparencia/leis",
         "/transparencia/decretos",
         "/transparencia/portarias",
+        "/transparencia/diarias",
         "/transparencia/editais",
         "/admin/legislacao",
     ],

@@ -512,6 +512,22 @@ model Legislacao {
   ativo                  Boolean   @default(true)
   criadoEm               DateTime  @default(now())
   atualizadoEm           DateTime  @default(now()) @updatedAt
+
+  // Integração Diário Oficial FEMURN
+  codigoFemurn           String?
+  checksumMd5            String?
+  edicaoFemurn           String?
+  publicadoEmFemurn      DateTime?
+  linkMateriaFemurn      String?
+  origemIntegracao       String?   @default("manual") // manual, femurn
+  necessitaRevisao       Boolean   @default(false)
+  pendenciasRevisao      String?   @db.Text
+
+  @@index([tipo])
+  @@index([ano])
+  @@index([codigoFemurn])
+  @@index([checksumMd5])
+  @@index([situacaoPublicacao])
 }
 
 model UnidadeAtendimento {

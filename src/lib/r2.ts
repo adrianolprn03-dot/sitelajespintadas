@@ -1,4 +1,4 @@
-import { S3Client, DeleteObjectCommand } from "@aws-sdk/client-s3";
+import { S3Client, DeleteObjectCommand, PutObjectCommand } from "@aws-sdk/client-s3";
 
 // Configuração centralizada do Cloudflare R2
 export const r2Client = new S3Client({
@@ -9,6 +9,32 @@ export const r2Client = new S3Client({
         secretAccessKey: process.env.R2_SECRET_ACCESS_KEY || "",
     },
 });
+
+/**
+ * Faz upload de um Buffer diretamente para o Cloudflare R2 e devolve a URL pública.
+ */
+export async function uploadBufferToR2(
+    buffer: Buffer,
+    key: string,
+    contentType: string = "application/pdf"
+): Promise<string> {
+    const bucket = process.env.R2_BUCKET_NAME;
+    if (!bucket) {
+        throw new Error("R2_BUCKET_NAME não configurado no servidor.");
+    }
+
+    await r2Client.send(
+        new PutObjectCommand({
+            Bucket: bucket,
+            Key: key,
+            Body: buffer,
+            ContentType: contentType,
+        })
+    );
+
+    const publicBase = (process.env.R2_PUBLIC_URL || "").replace(/\/$/, "");
+    return `${publicBase}/${key}`;
+}
 
 /**
  * Extrai a chave (key) do R2 a partir da URL pública do arquivo.

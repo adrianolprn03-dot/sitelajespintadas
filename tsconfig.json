@@ -38,6 +38,7 @@
         "scripts",
         "prisma",
         "tmp",
+        "scratch",
         "old_seed.ts",
         "tmp_seed.ts"
     ]

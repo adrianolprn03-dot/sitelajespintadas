@@ -197,6 +197,7 @@ const tipoInfo: Record<string, { label: string; icon: any }> = {
     "portaria": { label: "Portaria", icon: FaFileSignature },
     "PORTARIA": { label: "Portaria", icon: FaFileSignature },
     "portaria_diaria": { label: "Portaria de Diária", icon: FaRegFileLines },
+    "PORTARIA_DIARIA": { label: "Portaria de Diária", icon: FaRegFileLines },
     "resolucao": { label: "Resolução", icon: FaFileLines },
     "RESOLUCAO": { label: "Resolução", icon: FaFileLines },
     "LDO": { label: "LDO", icon: FaFileLines },

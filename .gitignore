@@ -48,6 +48,7 @@ build_output*.log
 dirs.txt
 
 # temp files
+scratch/
 /tmp/
 *.html
 prefeitura_redesign*.png

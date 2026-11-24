@@ -5,29 +5,102 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { jsonNoStore, revalidatePaths, REVALIDATE_GROUPS } from "@/lib/revalidate-site";
 
+/**
+ * Normaliza os tipos para busca flexível
+ */
+function expandTipo(t: string): string[] {
+    const raw = t.trim();
+    const set = new Set<string>();
+    set.add(raw);
+    set.add(raw.toLowerCase());
+    set.add(raw.toUpperCase());
+    if (raw.toLowerCase() === "portaria_diaria" || raw.toLowerCase() === "portaria-diaria") {
+        set.add("PORTARIA_DIARIA");
+        set.add("portaria_diaria");
+        set.add("portaria-diaria");
+        set.add("Portaria de Diária");
+    }
+    return Array.from(set);
+}
+
 export async function GET(request: NextRequest) {
+    const session = await getServerSession(authOptions);
+    if (!session) {
+        return jsonNoStore({ error: "Não autorizado" }, { status: 401 });
+    }
+
     const { searchParams } = new URL(request.url);
     const tipo = searchParams.get("tipo");
     const ano = searchParams.get("ano");
-    const page = parseInt(searchParams.get("page") || "1");
-    const limit = parseInt(searchParams.get("limit") || "20");
+    const situacao = searchParams.get("situacaoPublicacao") || searchParams.get("status");
+    const origem = searchParams.get("origemIntegracao");
+    const pendencia = searchParams.get("pendencia");
+    const busca = searchParams.get("busca");
+    const page = parseInt(searchParams.get("page") || "1", 10);
+    const limit = Math.min(parseInt(searchParams.get("limit") || "50", 10), 100);
     const skip = (page - 1) * limit;
 
-    const where: Record<string, unknown> = {};
-    if (tipo) where.tipo = tipo;
-    if (ano) where.ano = parseInt(ano);
+    const where: any = {};
 
-    const [items, total] = await Promise.all([
+    if (tipo && tipo !== "todos") {
+        where.tipo = { in: expandTipo(tipo) };
+    }
+
+    if (ano) {
+        const anoNum = parseInt(ano, 10);
+        if (!isNaN(anoNum)) where.ano = anoNum;
+    }
+
+    if (situacao && situacao !== "todos") {
+        if (situacao === "rascunho") {
+            where.situacaoPublicacao = "rascunho";
+        } else if (situacao === "publicado") {
+            where.situacaoPublicacao = "publicado";
+        }
+    }
+
+    if (origem && origem !== "todos") {
+        where.origemIntegracao = origem;
+    }
+
+    if (pendencia === "true") {
+        where.necessitaRevisao = true;
+    }
+
+    if (busca) {
+        where.OR = [
+            { numero: { contains: busca, mode: "insensitive" } },
+            { ementa: { contains: busca, mode: "insensitive" } },
+            { codigoFemurn: { contains: busca, mode: "insensitive" } },
+            { orgaoResponsavel: { contains: busca, mode: "insensitive" } },
+        ];
+    }
+
+    const [items, total, countRascunhos, countPendencias] = await Promise.all([
         prisma.legislacao.findMany({
             where,
-            orderBy: [{ ano: "desc" }, { dataAto: "desc" }, { criadoEm: "desc" }],
+            orderBy: [
+                { situacaoPublicacao: "asc" }, // rascunhos primeiro
+                { criadoEm: "desc" },
+            ],
             skip,
             take: limit,
         }),
         prisma.legislacao.count({ where }),
+        prisma.legislacao.count({ where: { situacaoPublicacao: "rascunho" } }),
+        prisma.legislacao.count({ where: { necessitaRevisao: true } }),
     ]);
 
-    return jsonNoStore({ items, total, page, limit });
+    return jsonNoStore({
+        items,
+        total,
+        page,
+        limit,
+        counts: {
+            rascunhos: countRascunhos,
+            pendencias: countPendencias,
+        },
+    });
 }
 
 export async function POST(request: NextRequest) {
@@ -41,12 +114,15 @@ export async function POST(request: NextRequest) {
         return jsonNoStore({ error: "Campos obrigatórios: tipo, numero, ano, ementa" }, { status: 400 });
     }
 
+    const situacaoPublicacao = body.situacaoPublicacao || "publicado";
+    const ativo = body.ativo !== undefined ? Boolean(body.ativo) : (situacaoPublicacao === "publicado");
+
     const item = await prisma.legislacao.create({
         data: {
-            tipo,
-            numero,
+            tipo: String(tipo).trim(),
+            numero: String(numero).trim(),
             ano: parseInt(String(ano), 10),
-            ementa,
+            ementa: String(ementa).trim(),
             arquivo: arquivo || null,
             categoria: body.categoria || null,
             dataAto: body.dataAto ? new Date(body.dataAto) : null,
@@ -55,8 +131,17 @@ export async function POST(request: NextRequest) {
             situacaoVigencia: body.situacaoVigencia || "vigente",
             atoRelacionado: body.atoRelacionado || null,
             orgaoResponsavel: body.orgaoResponsavel || "Gabinete do Prefeito",
-            situacaoPublicacao: body.situacaoPublicacao || "publicado",
-            ativo: body.ativo !== undefined ? Boolean(body.ativo) : true,
+            situacaoPublicacao,
+            ativo,
+            codigoFemurn: body.codigoFemurn || null,
+            codigoPermanente: body.codigoFemurn || null,
+            checksumMd5: body.checksumMd5 || null,
+            edicaoFemurn: body.edicaoFemurn || null,
+            publicadoEmFemurn: body.publicadoEmFemurn ? new Date(body.publicadoEmFemurn) : null,
+            linkMateriaFemurn: body.linkMateriaFemurn || null,
+            origemIntegracao: body.origemIntegracao || "manual",
+            necessitaRevisao: body.necessitaRevisao ? Boolean(body.necessitaRevisao) : false,
+            pendenciasRevisao: body.pendenciasRevisao || null,
             dataAtualizacaoEfetiva: new Date(),
         },
     });
@@ -64,4 +149,3 @@ export async function POST(request: NextRequest) {
     revalidatePaths(REVALIDATE_GROUPS.legislacao);
     return jsonNoStore(item, { status: 201 });
 }
-

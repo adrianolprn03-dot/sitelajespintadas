@@ -12,7 +12,10 @@ export async function GET(request: NextRequest) {
     const limit = Math.min(parseInt(searchParams.get("limit") || "20"), 10000);
     const skip = (page - 1) * limit;
 
-    const where: any = { ativo: true };
+    const where: any = { 
+        ativo: true,
+        situacaoPublicacao: { not: "rascunho" }
+    };
     if (tipo) {
         const rawList = tipo.includes(",") ? tipo.split(",").map(t => t.trim()) : [tipo.trim()];
         const expandedTipos = new Set<string>();
@@ -21,6 +24,11 @@ export async function GET(request: NextRequest) {
             expandedTipos.add(t.toLowerCase());
             expandedTipos.add(t.toUpperCase());
             expandedTipos.add(t.charAt(0).toUpperCase() + t.slice(1).toLowerCase());
+            if (t.toLowerCase() === "portaria_diaria" || t.toLowerCase() === "portaria-diaria") {
+                expandedTipos.add("PORTARIA_DIARIA");
+                expandedTipos.add("portaria_diaria");
+                expandedTipos.add("portaria-diaria");
+            }
         }
         where.tipo = { in: Array.from(expandedTipos) };
     }

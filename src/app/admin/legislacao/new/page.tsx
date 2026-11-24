@@ -70,7 +70,8 @@ export default function NovaLegislacaoPage() {
                         >
                             <option value="lei">Lei</option>
                             <option value="decreto">Decreto</option>
-                            <option value="portaria">Portaria</option>
+                            <option value="portaria">Portaria Geral</option>
+                            <option value="portaria_diaria">Portaria de Diária (Atos Oficiais)</option>
                             <option value="resolucao">Resolução</option>
                             <option value="lei-organica">Lei Orgânica</option>
                         </select>
