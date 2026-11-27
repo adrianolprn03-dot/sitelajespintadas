@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 import PageHeader from "@/components/PageHeader";
 import NewsShareButtons from "@/components/noticias/NewsShareButtons";
 import { HiOutlineCalendar, HiOutlineUser, HiOutlineClock } from "react-icons/hi2";
-import { FaArrowLeft } from "react-icons/fa";
+import { FaArrowLeft, FaInstagram } from "react-icons/fa";
 import { MUNICIPIO } from "@/config/municipio";
 
 export const dynamic = "force-dynamic";
@@ -115,6 +115,20 @@ async function NoticiaLoader({ slug }: { slug: string }) {
                                             <HiOutlineUser className="w-4 h-4 text-[#01b0ef]" />
                                             <span>Comunicação Institucional</span>
                                         </div>
+                                        {noticia.instagramUrl && (
+                                            <>
+                                                <span>•</span>
+                                                <a
+                                                    href={noticia.instagramUrl}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className="inline-flex items-center gap-1.5 text-pink-600 hover:text-pink-700 transition-colors"
+                                                >
+                                                    <FaInstagram className="w-4 h-4" />
+                                                    <span>Ver no Instagram</span>
+                                                </a>
+                                            </>
+                                        )}
                                     </div>
 
                                     {/* Compartilhamento Topo */}

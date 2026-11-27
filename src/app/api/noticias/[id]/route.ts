@@ -39,7 +39,13 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
         if (secretariaId !== undefined) updateData.secretariaId = secretariaId === "" ? null : secretariaId;
 
         if (publicada === true) {
-            updateData.publicadoEm = new Date();
+            const atual = await prisma.noticia.findUnique({
+                where: { id: params.id },
+                select: { publicadoEm: true },
+            });
+            if (!atual?.publicadoEm) {
+                updateData.publicadoEm = new Date();
+            }
         }
 
         const noticia = await prisma.noticia.update({

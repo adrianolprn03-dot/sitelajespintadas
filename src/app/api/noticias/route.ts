@@ -13,12 +13,22 @@ export async function GET(req: NextRequest) {
     const q = searchParams.get("q");
     const secretariaId = searchParams.get("secretariaId");
     const secretariaSlug = searchParams.get("secretariaSlug");
+    const origem = searchParams.get("origem");
     const skip = (page - 1) * limit;
 
     try {
+        const andConditions: any[] = [];
         const where: any = {};
         if (publicada !== null) {
             where.publicada = publicada === "true";
+        }
+
+        if (origem === "instagram") {
+            where.origemIntegracao = "instagram";
+        } else if (origem === "manual") {
+            andConditions.push({
+                OR: [{ origemIntegracao: "manual" }, { origemIntegracao: null }],
+            });
         }
 
         if (secretariaId) {
@@ -29,11 +39,17 @@ export async function GET(req: NextRequest) {
 
         if (q && q.trim()) {
             const searchTerm = q.trim();
-            where.OR = [
-                { titulo: { contains: searchTerm, mode: "insensitive" } },
-                { resumo: { contains: searchTerm, mode: "insensitive" } },
-                { conteudo: { contains: searchTerm, mode: "insensitive" } },
-            ];
+            andConditions.push({
+                OR: [
+                    { titulo: { contains: searchTerm, mode: "insensitive" } },
+                    { resumo: { contains: searchTerm, mode: "insensitive" } },
+                    { conteudo: { contains: searchTerm, mode: "insensitive" } },
+                ],
+            });
+        }
+
+        if (andConditions.length > 0) {
+            where.AND = andConditions;
         }
 
         const [items, total] = await Promise.all([

@@ -47,20 +47,29 @@ model Secretaria {
 }
 
 model Noticia {
-  id           String      @id @default(cuid())
-  titulo       String
-  slug         String      @unique
-  resumo       String
-  conteudo     String
-  imagem       String?
-  publicada    Boolean     @default(false)
-  destaque     Boolean     @default(false)
-  publicadoEm  DateTime?
-  criadoEm     DateTime    @default(now())
-  atualizadoEm DateTime    @updatedAt
-  secretariaId String?
-  tags         String      @default("[]")
-  secretaria   Secretaria? @relation(fields: [secretariaId], references: [id])
+  id                 String      @id @default(cuid())
+  titulo             String
+  slug               String      @unique
+  resumo             String
+  conteudo           String
+  imagem             String?
+  publicada          Boolean     @default(false)
+  destaque           Boolean     @default(false)
+  publicadoEm        DateTime?
+  criadoEm           DateTime    @default(now())
+  atualizadoEm       DateTime    @updatedAt
+  secretariaId       String?
+  tags               String      @default("[]")
+  secretaria         Secretaria? @relation(fields: [secretariaId], references: [id])
+
+  // Integração Oficial Instagram (@prefeituralajespintadasrn)
+  instagramId        String?     @unique
+  instagramUrl       String?
+  instagramTipoMidia String?
+  origemIntegracao   String?     @default("manual") // manual, instagram
+
+  @@index([origemIntegracao])
+  @@index([publicada, publicadoEm])
 }
 
 model Licitacao {
