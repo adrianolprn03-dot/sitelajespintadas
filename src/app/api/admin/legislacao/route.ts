@@ -5,20 +5,45 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { jsonNoStore, revalidatePaths, REVALIDATE_GROUPS } from "@/lib/revalidate-site";
 
+const TIPOS_PRINCIPAIS = [
+    "lei",
+    "LEI",
+    "lei-complementar",
+    "LEI_COMPLEMENTAR",
+    "lei-organica",
+    "LEI_ORGANICA",
+    "lei_organica",
+    "decreto",
+    "DECRETO",
+    "portaria",
+    "PORTARIA",
+    "portaria_diaria",
+    "portaria-diaria",
+    "PORTARIA_DIARIA",
+    "Portaria de Diária",
+];
+
 /**
  * Normaliza os tipos para busca flexível
  */
 function expandTipo(t: string): string[] {
     const raw = t.trim();
-    const set = new Set<string>();
-    set.add(raw);
-    set.add(raw.toLowerCase());
-    set.add(raw.toUpperCase());
-    if (raw.toLowerCase() === "portaria_diaria" || raw.toLowerCase() === "portaria-diaria") {
+    const lower = raw.toLowerCase();
+    const set = new Set<string>([raw, lower, raw.toUpperCase()]);
+
+    if (lower === "portaria_diaria" || lower === "portaria-diaria") {
         set.add("PORTARIA_DIARIA");
         set.add("portaria_diaria");
         set.add("portaria-diaria");
         set.add("Portaria de Diária");
+    } else if (lower === "lei") {
+        set.add("LEI");
+        set.add("lei");
+        set.add("lei-complementar");
+        set.add("LEI_COMPLEMENTAR");
+        set.add("lei-organica");
+        set.add("lei_organica");
+        set.add("LEI_ORGANICA");
     }
     return Array.from(set);
 }
@@ -43,7 +68,11 @@ export async function GET(request: NextRequest) {
     const where: any = {};
 
     if (tipo && tipo !== "todos") {
-        where.tipo = { in: expandTipo(tipo) };
+        if (tipo.toLowerCase() === "outros") {
+            where.tipo = { notIn: TIPOS_PRINCIPAIS };
+        } else {
+            where.tipo = { in: expandTipo(tipo) };
+        }
     }
 
     if (ano) {

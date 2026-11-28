@@ -23,6 +23,11 @@ import {
     FaLink,
     FaClipboardCheck,
     FaLayerGroup,
+    FaCheckCircle,
+    FaFileSignature,
+    FaSuitcase,
+    FaBalanceScale,
+    FaFolderOpen,
 } from "react-icons/fa";
 
 export const dynamic = "force-dynamic";
@@ -87,6 +92,30 @@ export default async function AdminDashboard() {
         criadoEm: Date;
     }> = [];
 
+    let femurnResumo = {
+        totalGeral: 0,
+        totalFemurn: 0,
+        comPendenciasRevisao: 0,
+        portarias: 0,
+        diarias: 0,
+        decretos: 0,
+        leis: 0,
+        outrosAtos: 0,
+        documentosGerais: 0,
+        outrosTotal: 0,
+        ultimosItens: [] as Array<{
+            id: string;
+            categoriaLabel: string;
+            titulo: string;
+            resumo: string;
+            edicaoFemurn: string | null;
+            origemFemurn: boolean;
+            necessitaRevisao: boolean;
+            criadoEm: Date;
+            href: string;
+        }>,
+    };
+
     try {
         const [
             noticia,
@@ -114,6 +143,8 @@ export default async function AdminDashboard() {
             noticiasRecentes,
             obrasRecentes,
             importacoesRecentes,
+            rascunhosLegislacaoDb,
+            rascunhosDocumentosDb,
         ] = await Promise.all([
             prisma.noticia.count(),
             prisma.licitacao.count(),
@@ -151,6 +182,33 @@ export default async function AdminDashboard() {
                 take: 4,
                 orderBy: { criadoEm: "desc" },
                 select: { id: true, modulo: true, arquivo: true, status: true, total: true, criadoEm: true },
+            }),
+            prisma.legislacao.findMany({
+                where: { situacaoPublicacao: "rascunho" },
+                orderBy: { criadoEm: "desc" },
+                select: {
+                    id: true,
+                    tipo: true,
+                    numero: true,
+                    ano: true,
+                    ementa: true,
+                    codigoFemurn: true,
+                    edicaoFemurn: true,
+                    origemIntegracao: true,
+                    necessitaRevisao: true,
+                    criadoEm: true,
+                },
+            }),
+            prisma.documento.findMany({
+                where: { situacaoPublicacao: "rascunho" },
+                orderBy: { criadoEm: "desc" },
+                select: {
+                    id: true,
+                    titulo: true,
+                    tipo: true,
+                    ano: true,
+                    criadoEm: true,
+                },
             }),
         ]);
 
@@ -235,6 +293,95 @@ export default async function AdminDashboard() {
             registros: imp.total,
             criadoEm: imp.criadoEm,
         }));
+
+        let portarias = 0;
+        let diarias = 0;
+        let decretos = 0;
+        let leis = 0;
+        let outrosAtos = 0;
+        let totalFemurn = 0;
+        let comPendenciasRevisao = 0;
+
+        const formatarTipoAto = (rawTipo: string) => {
+            const t = (rawTipo || "").trim().toLowerCase();
+            if (t.includes("diaria")) return "Portaria de Diária";
+            if (t === "portaria") return "Portaria";
+            if (t === "decreto") return "Decreto";
+            if (t === "lei" || t === "lei-complementar" || t === "lei_complementar") return "Lei";
+            if (t === "lei-organica" || t === "lei_organica") return "Lei Orgânica";
+            if (t === "resolucao") return "Resolução";
+            return rawTipo.toUpperCase() || "Ato Oficial";
+        };
+
+        for (const r of rascunhosLegislacaoDb) {
+            const t = (r.tipo || "").trim().toLowerCase();
+            if (t.includes("diaria")) {
+                diarias++;
+            } else if (t === "portaria") {
+                portarias++;
+            } else if (t === "decreto") {
+                decretos++;
+            } else if (
+                t === "lei" ||
+                t === "lei-complementar" ||
+                t === "lei_complementar" ||
+                t === "lei-organica" ||
+                t === "lei_organica"
+            ) {
+                leis++;
+            } else {
+                outrosAtos++;
+            }
+
+            if (r.origemIntegracao === "femurn" || Boolean(r.codigoFemurn)) {
+                totalFemurn++;
+            }
+            if (r.necessitaRevisao) {
+                comPendenciasRevisao++;
+            }
+        }
+
+        const documentosGerais = rascunhosDocumentosDb.length;
+        const itensCombinados = [
+            ...rascunhosLegislacaoDb.map((r) => ({
+                id: r.id,
+                categoriaLabel: formatarTipoAto(r.tipo),
+                titulo: `${formatarTipoAto(r.tipo)} nº ${r.numero}/${r.ano}`,
+                resumo: r.ementa || "Sem ementa informada",
+                edicaoFemurn: r.edicaoFemurn,
+                origemFemurn: r.origemIntegracao === "femurn" || Boolean(r.codigoFemurn),
+                necessitaRevisao: Boolean(r.necessitaRevisao),
+                criadoEm: r.criadoEm,
+                href: `/admin/legislacao/editar/${r.id}`,
+            })),
+            ...rascunhosDocumentosDb.map((d) => ({
+                id: d.id,
+                categoriaLabel: d.tipo || "Documento",
+                titulo: d.titulo,
+                resumo: `Documento institucional${d.ano ? ` · Exercício ${d.ano}` : ""}`,
+                edicaoFemurn: null,
+                origemFemurn: false,
+                necessitaRevisao: false,
+                criadoEm: d.criadoEm,
+                href: `/admin/documentos/editar/${d.id}`,
+            })),
+        ]
+            .sort((a, b) => new Date(b.criadoEm).getTime() - new Date(a.criadoEm).getTime())
+            .slice(0, 4);
+
+        femurnResumo = {
+            totalGeral: rascunhosLegislacaoDb.length + documentosGerais,
+            totalFemurn,
+            comPendenciasRevisao,
+            portarias,
+            diarias,
+            decretos,
+            leis,
+            outrosAtos,
+            documentosGerais,
+            outrosTotal: outrosAtos + documentosGerais,
+            ultimosItens: itensCombinados,
+        };
     } catch {
         // Fallback seguro quando o banco está offline no ambiente de teste
         const secMap = new Map<string, number>();
@@ -370,6 +517,238 @@ export default async function AdminDashboard() {
                     </div>
                 </div>
             </div>
+
+            {/* CARD DE RASCUNHOS FEMURN E DOCUMENTOS AGUARDANDO PUBLICAÇÃO */}
+            {["admin", "controladoria", "editor", "integracao", "comunicacao"].includes(role) && (
+                <section
+                    aria-label="Fila de rascunhos da FEMURN e documentos oficiais"
+                    className={`rounded-[2rem] p-6 sm:p-8 border transition-all ${
+                        femurnResumo.totalGeral > 0
+                            ? "bg-gradient-to-br from-amber-50/90 via-white to-orange-50/70 border-amber-300 shadow-lg shadow-amber-900/5"
+                            : "bg-white border-emerald-200/80 shadow-sm"
+                    }`}
+                >
+                    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5 pb-6 border-b border-slate-200/70">
+                        <div className="space-y-2">
+                            <div className="flex flex-wrap items-center gap-2">
+                                {femurnResumo.totalGeral > 0 ? (
+                                    <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-[11px] font-black uppercase tracking-wider">
+                                        <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
+                                        Ação Necessária · Diário Oficial FEMURN & Documentos
+                                    </span>
+                                ) : (
+                                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-black uppercase tracking-wider">
+                                        <FaCheckCircle className="text-emerald-600" size={12} />
+                                        Integração FEMURN & Documentos em Dia
+                                    </span>
+                                )}
+
+                                {femurnResumo.totalFemurn > 0 && (
+                                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-blue-50 text-blue-800 border border-blue-200 text-[11px] font-bold">
+                                        {femurnResumo.totalFemurn} importado(s) via FEMURN/n8n
+                                    </span>
+                                )}
+
+                                {femurnResumo.comPendenciasRevisao > 0 && (
+                                    <Link
+                                        href="/admin/legislacao?status=pendencias"
+                                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-red-100 hover:bg-red-200 text-red-800 border border-red-200 text-[11px] font-bold transition-colors"
+                                    >
+                                        <FaExclamationTriangle size={10} />
+                                        {femurnResumo.comPendenciasRevisao} com pendência de dados
+                                    </Link>
+                                )}
+                            </div>
+
+                            <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+                                {femurnResumo.totalGeral > 0
+                                    ? `Existem ${femurnResumo.totalGeral} rascunho(s) aguardando conferência e publicação`
+                                    : "Nenhum rascunho da FEMURN ou documento pendente no momento"}
+                            </h2>
+
+                            <p className="text-xs sm:text-sm text-slate-600 max-w-3xl leading-relaxed">
+                                {femurnResumo.totalGeral > 0
+                                    ? "Os atos recebidos automaticamente do Diário Oficial (FEMURN) e rascunhos permanecem ocultos do cidadão até serem revisados e aprovados. Clique em qualquer categoria abaixo para filtrar diretamente."
+                                    : "Todas as portarias, diárias, decretos, leis e demais documentos importados já foram revisados e publicados no Portal da Transparência."}
+                            </p>
+                        </div>
+
+                        <div className="shrink-0 flex flex-wrap items-center gap-3">
+                            <Link
+                                href={
+                                    femurnResumo.totalGeral > 0
+                                        ? "/admin/legislacao?status=rascunho"
+                                        : "/admin/legislacao"
+                                }
+                                className={`px-5 py-3 rounded-2xl text-xs font-black uppercase tracking-wider shadow-sm transition-all flex items-center gap-2 ${
+                                    femurnResumo.totalGeral > 0
+                                        ? "bg-amber-600 hover:bg-amber-700 text-white shadow-amber-600/20"
+                                        : "bg-slate-900 hover:bg-slate-800 text-white"
+                                }`}
+                            >
+                                <span>
+                                    {femurnResumo.totalGeral > 0
+                                        ? "Revisar Rascunhos Agora"
+                                        : "Abrir Legislação e Atos"}
+                                </span>
+                                <FaArrowRight size={11} />
+                            </Link>
+                        </div>
+                    </div>
+
+                    {/* Contadores clicáveis por categoria documental */}
+                    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4 pt-6">
+                        {[
+                            {
+                                label: "Portarias",
+                                sub: "Atos administrativos",
+                                count: femurnResumo.portarias,
+                                href: "/admin/legislacao?status=rascunho&tipo=portaria",
+                                icon: FaFileSignature,
+                            },
+                            {
+                                label: "Diárias (Atos)",
+                                sub: "Portarias de concessão",
+                                count: femurnResumo.diarias,
+                                href: "/admin/legislacao?status=rascunho&tipo=portaria_diaria",
+                                icon: FaSuitcase,
+                            },
+                            {
+                                label: "Decretos",
+                                sub: "Executivo municipal",
+                                count: femurnResumo.decretos,
+                                href: "/admin/legislacao?status=rascunho&tipo=decreto",
+                                icon: FaGavel,
+                            },
+                            {
+                                label: "Leis",
+                                sub: "Ordinárias e complementares",
+                                count: femurnResumo.leis,
+                                href: "/admin/legislacao?status=rascunho&tipo=lei",
+                                icon: FaBalanceScale,
+                            },
+                            {
+                                label: "Outros Documentos",
+                                sub: "Resoluções, editais e anexos",
+                                count: femurnResumo.outrosTotal,
+                                href:
+                                    femurnResumo.outrosAtos > 0 || femurnResumo.documentosGerais === 0
+                                        ? "/admin/legislacao?status=rascunho&tipo=outros"
+                                        : "/admin/documentos",
+                                icon: FaFolderOpen,
+                            },
+                        ].map((cat) => {
+                            const hasPending = cat.count > 0;
+                            const Icon = cat.icon;
+                            return (
+                                <Link
+                                    key={cat.label}
+                                    href={cat.href}
+                                    className={`group p-4 rounded-2xl border transition-all flex flex-col justify-between ${
+                                        hasPending
+                                            ? "bg-white border-amber-300 hover:border-amber-500 shadow-sm hover:shadow-md"
+                                            : "bg-slate-50/70 border-slate-200/70 hover:bg-slate-100/70"
+                                    }`}
+                                >
+                                    <div className="flex items-center justify-between gap-2 mb-3">
+                                        <div
+                                            className={`w-9 h-9 rounded-xl flex items-center justify-center ${
+                                                hasPending
+                                                    ? "bg-amber-100 text-amber-800"
+                                                    : "bg-slate-200/70 text-slate-500"
+                                            }`}
+                                        >
+                                            <Icon size={15} />
+                                        </div>
+                                        <span
+                                            className={`text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full ${
+                                                hasPending
+                                                    ? "bg-amber-500 text-white"
+                                                    : "bg-slate-200/80 text-slate-500"
+                                            }`}
+                                        >
+                                            {hasPending ? "Rascunho" : "Em dia"}
+                                        </span>
+                                    </div>
+
+                                    <div>
+                                        <div
+                                            className={`text-2xl sm:text-3xl font-black leading-none mb-1 ${
+                                                hasPending ? "text-slate-900" : "text-slate-400"
+                                            }`}
+                                        >
+                                            {cat.count}
+                                        </div>
+                                        <div className="text-xs font-extrabold text-slate-800 group-hover:text-amber-700 transition-colors">
+                                            {cat.label}
+                                        </div>
+                                        <div className="text-[11px] text-slate-500 mt-0.5 flex items-center justify-between">
+                                            <span className="truncate">{cat.sub}</span>
+                                            {hasPending && (
+                                                <span className="font-bold text-amber-700 ml-1 shrink-0">
+                                                    Filtrar →
+                                                </span>
+                                            )}
+                                        </div>
+                                    </div>
+                                </Link>
+                            );
+                        })}
+                    </div>
+
+                    {/* Prévia rápida dos últimos rascunhos aguardando revisão */}
+                    {femurnResumo.ultimosItens.length > 0 && (
+                        <div className="mt-6 pt-5 border-t border-amber-200/60">
+                            <div className="flex items-center justify-between mb-3">
+                                <h3 className="text-xs font-black uppercase tracking-wider text-slate-700 flex items-center gap-2">
+                                    <FaClock className="text-amber-600" /> Últimos rascunhos recebidos para homologação
+                                </h3>
+                                <Link
+                                    href="/admin/legislacao?status=rascunho"
+                                    className="text-xs font-bold text-amber-800 hover:underline"
+                                >
+                                    Ver fila completa ({femurnResumo.totalGeral}) →
+                                </Link>
+                            </div>
+
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                {femurnResumo.ultimosItens.map((item) => (
+                                    <Link
+                                        key={item.id}
+                                        href={item.href}
+                                        className="group bg-white hover:bg-amber-50/40 p-4 rounded-2xl border border-slate-200 hover:border-amber-300 transition-all flex items-start justify-between gap-3 shadow-sm"
+                                    >
+                                        <div className="min-w-0 space-y-1">
+                                            <div className="flex flex-wrap items-center gap-1.5">
+                                                <span className="text-xs font-black text-slate-900 group-hover:text-amber-800">
+                                                    {item.titulo}
+                                                </span>
+                                                {item.origemFemurn && (
+                                                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200">
+                                                        FEMURN{item.edicaoFemurn ? ` · Ed. ${item.edicaoFemurn}` : ""}
+                                                    </span>
+                                                )}
+                                                {item.necessitaRevisao && (
+                                                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-red-50 text-red-700 border border-red-200">
+                                                        Conferir dados
+                                                    </span>
+                                                )}
+                                            </div>
+                                            <p className="text-xs text-slate-600 line-clamp-1">
+                                                {item.resumo}
+                                            </p>
+                                        </div>
+
+                                        <span className="shrink-0 px-3 py-1.5 rounded-xl bg-amber-100 group-hover:bg-amber-600 text-amber-900 group-hover:text-white text-[11px] font-black transition-colors">
+                                            Revisar →
+                                        </span>
+                                    </Link>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+                </section>
+            )}
 
             {/* VISÃO GERAL ADMINISTRATIVA: 8 INDICADORES OPERACIONAIS + PENDÊNCIAS POR SECRETARIA */}
             <div className="space-y-4">

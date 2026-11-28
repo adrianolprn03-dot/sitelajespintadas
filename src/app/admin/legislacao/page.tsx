@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, Suspense } from "react";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { 
     FiPlus, FiEdit, FiTrash2, FiFileText, FiAlertTriangle, 
@@ -27,15 +28,32 @@ type Legislacao = {
     criadoEm: string;
 };
 
-export default function LegislacaoAdminPage() {
+type StatusTab = "todos" | "rascunho" | "pendencias" | "publicado";
+
+function parseInitialStatus(param: string | null): StatusTab {
+    if (param === "rascunho" || param === "pendencias" || param === "publicado") {
+        return param;
+    }
+    return "todos";
+}
+
+function LegislacaoAdminContent() {
+    const searchParams = useSearchParams();
     const [legislacoes, setLegislacoes] = useState<Legislacao[]>([]);
     const [loading, setLoading] = useState(true);
-    const [statusTab, setStatusTab] = useState<"todos" | "rascunho" | "pendencias" | "publicado">("todos");
-    const [tipoFilter, setTipoFilter] = useState("");
-    const [anoFilter, setAnoFilter] = useState("");
+    const [statusTab, setStatusTab] = useState<StatusTab>(() => parseInitialStatus(searchParams.get("status")));
+    const [tipoFilter, setTipoFilter] = useState(() => searchParams.get("tipo") || "");
+    const [anoFilter, setAnoFilter] = useState(() => searchParams.get("ano") || "");
     const [busca, setBusca] = useState("");
     const [counts, setCounts] = useState<{ rascunhos: number; pendencias: number }>({ rascunhos: 0, pendencias: 0 });
     const [approvingId, setApprovingId] = useState<string | null>(null);
+
+    useEffect(() => {
+        const nextStatus = parseInitialStatus(searchParams.get("status"));
+        const nextTipo = searchParams.get("tipo") || "";
+        setStatusTab(nextStatus);
+        setTipoFilter(nextTipo);
+    }, [searchParams]);
 
     useEffect(() => {
         fetchLegislacoes();
@@ -236,6 +254,7 @@ export default function LegislacaoAdminPage() {
                         <option value="portaria_diaria">Portaria de Diária (Atos Oficiais)</option>
                         <option value="resolucao">Resolução</option>
                         <option value="lei-organica">Lei Orgânica</option>
+                        <option value="outros">Outros Atos / Documentos</option>
                     </select>
                 </div>
 
@@ -460,5 +479,19 @@ export default function LegislacaoAdminPage() {
                 </div>
             )}
         </div>
+    );
+}
+
+export default function LegislacaoAdminPage() {
+    return (
+        <Suspense
+            fallback={
+                <div className="flex justify-center items-center py-16 bg-white rounded-xl shadow-sm border border-gray-100">
+                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
+                </div>
+            }
+        >
+            <LegislacaoAdminContent />
+        </Suspense>
     );
 }

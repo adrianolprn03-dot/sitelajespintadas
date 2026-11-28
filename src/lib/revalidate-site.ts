@@ -72,6 +72,7 @@ export const REVALIDATE_GROUPS = {
         "/transparencia/rgf",
         "/transparencia/regulamentacao-diarias",
         "/transparencia/atas-registro",
+        "/admin",
         "/admin/documentos",
     ],
     legislacao: [
@@ -81,6 +82,7 @@ export const REVALIDATE_GROUPS = {
         "/transparencia/portarias",
         "/transparencia/diarias",
         "/transparencia/editais",
+        "/admin",
         "/admin/legislacao",
     ],
     concursos: [
