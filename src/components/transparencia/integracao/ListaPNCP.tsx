@@ -100,14 +100,14 @@ export default function ListaPNCP({ onSwitchToMunicipal }: ListaPNCPProps) {
                 <div className="flex flex-wrap gap-4 justify-center pt-2">
                     <button 
                         onClick={() => fetchItens()}
-                        className="bg-amber-600 text-white px-6 py-3 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-amber-700 transition-all flex items-center gap-2"
+                        className="bg-[#fdb913] text-slate-900 px-6 py-3 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-[#e5a60d] transition-all flex items-center gap-2 shadow-sm"
                     >
                         <RefreshCw size={14} /> Tentar Novamente
                     </button>
                     {onSwitchToMunicipal && (
                         <button 
                             onClick={onSwitchToMunicipal}
-                            className="bg-slate-900 text-white px-6 py-3 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-blue-600 transition-all flex items-center gap-2 shadow-lg"
+                            className="bg-[#01b0ef] text-white px-6 py-3 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-[#0098d4] transition-all flex items-center gap-2 shadow-lg shadow-[#01b0ef]/20"
                         >
                             <FileText size={14} /> Ver Licitações na Base Municipal
                         </button>
@@ -269,9 +269,12 @@ export default function ListaPNCP({ onSwitchToMunicipal }: ListaPNCPProps) {
                                             sequencialCompra={item.sequencialCompra}
                                             numeroCompra={item.numeroCompra}
                                             objetoCompra={item.objetoCompra}
+                                            cnpjOrgao={item.numeroControlePNCP?.split("-")[0] || "08159394000137"}
+                                            numeroControlePncp={item.numeroControlePNCP}
+                                            linkPncp={`https://pncp.gov.br/app/editais/${item.numeroControlePNCP?.split("-")[0] || "08159394000137"}/${item.anoCompra}/${item.sequencialCompra}`}
                                         />
                                         <a 
-                                            href={`https://pncp.gov.br/app/editais/${item.numeroControlePNCP}`}
+                                            href={`https://pncp.gov.br/app/editais/${item.numeroControlePNCP?.split("-")[0] || "08159394000137"}/${item.anoCompra}/${item.sequencialCompra}`}
                                             target="_blank" 
                                             rel="noopener noreferrer"
                                             className="flex items-center gap-2 bg-gray-900 text-white px-5 py-2.5 rounded-2xl text-[9px] font-black uppercase tracking-widest hover:bg-primary-600 hover:scale-105 transition-all shadow-xl"

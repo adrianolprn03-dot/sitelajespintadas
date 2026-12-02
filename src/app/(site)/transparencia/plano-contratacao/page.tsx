@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import PageHeader from "@/components/PageHeader";
 import ListaDocumentosClient from "@/components/ListaDocumentosClient";
+import PncpPlanos from "@/components/transparencia/PncpPlanos";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
     title: "Plano Anual de Contratação | Prefeitura de Lajes Pintadas – RN",
@@ -28,6 +31,7 @@ export default function PlanoContratacaoPage() {
                     ))}
                 </div>
             </div>
+            <PncpPlanos />
             <ListaDocumentosClient tipoDocumento="plano-contratacao" tituloVazio="Nenhum Plano Anual de Contratação encontrado" />
         </div>
     );

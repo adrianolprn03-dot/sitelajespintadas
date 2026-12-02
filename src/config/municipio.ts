@@ -4,7 +4,7 @@ export const MUNICIPIO = {
     uf: "RN",
     estado: "Rio Grande do Norte",
     cnpj: "08.159.394/0001-37",
-    ibge: "2406601", // Código IBGE oficial de Lajes Pintadas/RN
+    ibge: "2406809", // Código IBGE oficial de Lajes Pintadas/RN
     endereco: "Rua São Francisco, 275, Centro",
     cep: "59.235-000",
     telefone: "(84) 9 8748-0287",

@@ -1,0 +1,255 @@
+{
+  "name": "Lajes Pintadas — Sincronização PNCP Diária (03h00)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 3 * * *"
+            }
+          ]
+        }
+      },
+      "id": "24cdd26f-e694-41d4-8616-5170e2136a22",
+      "name": "Agendamento Diário 03h00 (America/Sao_Paulo)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: { escopo: 'todos', origemDisparo: 'n8n', tentativaLote: 1, maxLotes: 15 } }];"
+      },
+      "id": "3988bcee-dca0-4acf-b348-feaed6a83a35",
+      "name": "Inicializar Lote PNCP",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://lajespintadas.rn.gov.br/api/integracao/pncp/sincronizar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ escopo: $json.escopo || 'todos', origemDisparo: 'n8n', verificarLinks: true }) }}",
+        "options": {
+          "timeout": 55000
+        }
+      },
+      "id": "e573db96-de4f-42ef-84da-85b645e41bc2",
+      "name": "Disparar Sincronização PNCP",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        680,
+        300
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "SUBSTITUIR_PELO_ID_CREDENCIAL_N8N",
+          "name": "Lajes Pintadas — PNCP Sync Bearer"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const resposta = $input.first().json;\nconst tentativaLote = $runIndex + 1;\nconst maxLotes = 15;\nconst deveContinuar = resposta.temMais === true && tentativaLote < maxLotes;\nconst motivoParada = deveContinuar ? null : (resposta.temMais === true ? 'limite_lotes_atingido' : 'concluido');\nreturn [{ json: { ...resposta, escopo: 'todos', tentativaLote, maxLotes, deveContinuar, motivoParada } }];"
+      },
+      "id": "ba0a04a2-afb0-42a0-95a6-b88bf636d00c",
+      "name": "Avaliar Continuidade do Lote",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        900,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "435a6ce4-1eef-4f6a-833e-c656f0e7f4ba",
+              "leftValue": "={{ $json.deveContinuar }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "d68caaa8-b930-4128-9045-7e51385be7a3",
+      "name": "Há Mais Páginas?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1120,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 3,
+        "unit": "seconds"
+      },
+      "id": "f0a84b46-e36b-4bc9-83c8-20ffa3335c89",
+      "name": "Aguardar 3s Próximo Lote",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1340,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: { ...$input.first().json, escopo: 'todos', origemDisparo: 'n8n', tentativaLote: Number($input.first().json.tentativaLote) + 1 } }];"
+      },
+      "id": "89e84469-3b0e-4e5c-a887-eff3d0bcdbbc",
+      "name": "Incrementar Lote",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1560,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://lajespintadas.rn.gov.br/api/integracao/pncp/sincronizar?execucaoId={{ $json.execucaoId }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "c4fdefdc-915d-4895-b020-99433c775e5b",
+      "name": "Consultar Status Final",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1340,
+        420
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "SUBSTITUIR_PELO_ID_CREDENCIAL_N8N",
+          "name": "Lajes Pintadas — PNCP Sync Bearer"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Inicializar Lote PNCP": {
+      "main": [
+        [
+          {
+            "node": "Disparar Sincronização PNCP",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Disparar Sincronização PNCP": {
+      "main": [
+        [
+          {
+            "node": "Avaliar Continuidade do Lote",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avaliar Continuidade do Lote": {
+      "main": [
+        [
+          {
+            "node": "Há Mais Páginas?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Há Mais Páginas?": {
+      "main": [
+        [
+          {
+            "node": "Aguardar 3s Próximo Lote",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Consultar Status Final",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aguardar 3s Próximo Lote": {
+      "main": [
+        [
+          {
+            "node": "Incrementar Lote",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Incrementar Lote": {
+      "main": [
+        [
+          {
+            "node": "Disparar Sincronização PNCP",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agendamento Diário 03h00 (America/Sao_Paulo)": {
+      "main": [
+        [
+          {
+            "node": "Inicializar Lote PNCP",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "timezone": "America/Sao_Paulo",
+    "executionOrder": "v1"
+  },
+  "active": false
+}
