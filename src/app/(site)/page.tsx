@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { MUNICIPIO } from "@/config/municipio";
+import { cleanResumoEditorial } from "@/lib/noticia-formatter";
 import HeroPanoramicoModelo3 from "@/components/home/HeroPanoramicoModelo3";
 import {
     FaArrowRight,
@@ -91,7 +92,7 @@ export default async function Home() {
                 id: n.id,
                 titulo: n.titulo,
                 resumo:
-                    n.resumo ||
+                    cleanResumoEditorial(n.resumo, n.titulo, 170) ||
                     "Confira os detalhes completos desta ação realizada pela gestão municipal em benefício da população de Lajes Pintadas.",
                 categoria: n.secretaria?.nome
                     ? n.secretaria.nome.split(" ")[0].toUpperCase()

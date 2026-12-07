@@ -17,6 +17,7 @@ import {
 import { HiArrowLongRight, HiMiniSparkles } from "react-icons/hi2";
 import PageHeader from "@/components/PageHeader";
 import { MUNICIPIO } from "@/config/municipio";
+import { cleanResumoEditorial } from "@/lib/noticia-formatter";
 
 type Secretaria = {
     id: string;
@@ -205,7 +206,7 @@ export default function NoticiasPage() {
                                         </h3>
 
                                         <p className="text-gray-200 text-sm md:text-base font-medium line-clamp-2 mb-6 leading-relaxed max-w-3xl">
-                                            {heroDestaque.resumo}
+                                            {cleanResumoEditorial(heroDestaque.resumo, heroDestaque.titulo, 200) || heroDestaque.resumo}
                                         </p>
 
                                         <div className="inline-flex items-center gap-3 text-white font-black text-xs uppercase tracking-widest bg-[#01b0ef] hover:bg-[#0088b9] px-6 py-3.5 rounded-full w-fit transition-all shadow-lg group-hover:gap-4">
@@ -429,7 +430,7 @@ export default function NoticiasPage() {
                                             </h3>
 
                                             <p className="text-gray-500 text-xs leading-relaxed line-clamp-3 mb-6 flex-1 font-medium">
-                                                {n.resumo}
+                                                {cleanResumoEditorial(n.resumo, n.titulo, 170) || n.resumo}
                                             </p>
 
                                             <Link

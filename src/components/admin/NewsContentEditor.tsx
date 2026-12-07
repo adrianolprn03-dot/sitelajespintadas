@@ -16,6 +16,7 @@ import {
     FaSitemap
 } from "react-icons/fa";
 import AdminModal from "@/components/admin/AdminModal";
+import { formatNoticiaEditorial } from "@/lib/noticia-formatter";
 
 interface NewsContentEditorProps {
     value: string;
@@ -156,12 +157,26 @@ export default function NewsContentEditor({
         setShowExternalModal(false);
     };
 
-    // Confirmar inserção de Link Interno
+    // Confirmar inserção de Link Interno (redireciona para externo com segurança se o usuário colar URL http/https)
     const handleConfirmInternalLink = () => {
         const finalPath = isCustomPath ? customPath.trim() : internalPath;
         if (!finalPath) return;
 
-        const linkText = internalText.trim() || finalPath;
+        const textTrim = internalText.trim();
+        if (/^https?:\/\//i.test(finalPath)) {
+            const label = textTrim || finalPath;
+            insertAtCursor(`<a href="${finalPath}" target="_blank" rel="noopener noreferrer">${label}</a>`);
+            setShowInternalModal(false);
+            return;
+        }
+
+        if (!isCustomPath && finalPath === "/" && /^https?:\/\//i.test(textTrim)) {
+            insertAtCursor(`<a href="${textTrim}" target="_blank" rel="noopener noreferrer">${textTrim}</a>`);
+            setShowInternalModal(false);
+            return;
+        }
+
+        const linkText = textTrim || finalPath;
         const linkHtml = `<a href="${finalPath}">${linkText}</a>`;
 
         insertAtCursor(linkHtml);
@@ -274,17 +289,22 @@ export default function NewsContentEditor({
 
             {/* ÁREA DE TEXTO / PREVIEW */}
             {!isPreview ? (
-                <textarea
-                    ref={textareaRef}
-                    required={required}
-                    rows={12}
-                    className={`w-full p-4 bg-white border border-gray-200 ${
-                        !isPreview ? "rounded-b-xl" : "rounded-xl"
-                    } font-mono text-sm leading-relaxed text-gray-800 focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all`}
-                    placeholder="Digite ou cole o texto da notícia. Use os botões acima para incluir links externos ou internos..."
-                    value={value}
-                    onChange={(e) => onChange(e.target.value)}
-                />
+                <>
+                    <textarea
+                        ref={textareaRef}
+                        required={required}
+                        rows={12}
+                        className={`w-full p-4 bg-white border border-gray-200 ${
+                            !isPreview ? "rounded-b-xl" : "rounded-xl"
+                        } font-mono text-sm leading-relaxed text-gray-800 focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all`}
+                        placeholder="Digite ou cole o texto da notícia. Separe parágrafos com uma linha em branco; links, e-mails, @perfis e #hashtags são formatados automaticamente."
+                        value={value}
+                        onChange={(e) => onChange(e.target.value)}
+                    />
+                    <p className="text-[11px] text-gray-500 px-1">
+                        Dica editorial: deixe uma linha em branco entre parágrafos. Links completos, e-mails, menções <code>@perfil</code> e <code>#hashtags</code> são organizados automaticamente na página pública.
+                    </p>
+                </>
             ) : (
                 <div className="min-h-[300px] p-6 bg-white border border-gray-200 rounded-xl shadow-inner overflow-y-auto">
                     <div className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-4 pb-2 border-b border-gray-100 flex items-center justify-between">
@@ -294,11 +314,10 @@ export default function NewsContentEditor({
 
                     {value.trim() ? (
                         <div
-                            className="prose prose-blue max-w-none text-gray-700
-                            prose-headings:font-bold prose-headings:text-[#0088b9]
-                            prose-a:text-[#01b0ef] hover:prose-a:text-[#0088b9] prose-a:font-bold prose-a:underline
-                            prose-p:leading-relaxed"
-                            dangerouslySetInnerHTML={{ __html: value }}
+                            className="noticia-prose"
+                            dangerouslySetInnerHTML={{
+                                __html: formatNoticiaEditorial({ titulo: "", conteudo: value }).conteudoHtml,
+                            }}
                         />
                     ) : (
                         <p className="text-gray-400 italic text-center py-12">Nenhum conteúdo digitado ainda.</p>

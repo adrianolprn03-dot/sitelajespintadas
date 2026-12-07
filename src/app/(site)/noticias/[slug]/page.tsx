@@ -3,9 +3,10 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import PageHeader from "@/components/PageHeader";
 import NewsShareButtons from "@/components/noticias/NewsShareButtons";
-import { HiOutlineCalendar, HiOutlineUser, HiOutlineClock } from "react-icons/hi2";
+import { HiOutlineCalendar, HiOutlineUser, HiOutlineClock, HiOutlineTag } from "react-icons/hi2";
 import { FaArrowLeft, FaInstagram } from "react-icons/fa";
 import { MUNICIPIO } from "@/config/municipio";
+import { formatNoticiaEditorial, cleanResumoEditorial } from "@/lib/noticia-formatter";
 
 export const dynamic = "force-dynamic";
 
@@ -50,7 +51,15 @@ async function NoticiaLoader({ slug }: { slug: string }) {
         year: "numeric"
     });
 
-    const tempoLeitura = calcularTempoLeitura(noticia.conteudo, noticia.resumo);
+    const { resumoLimpo, conteudoHtml, tags } = formatNoticiaEditorial({
+        titulo: noticia.titulo,
+        resumo: noticia.resumo,
+        conteudo: noticia.conteudo,
+        tags: noticia.tags,
+        instagramUrl: noticia.instagramUrl,
+    });
+
+    const tempoLeitura = calcularTempoLeitura(conteudoHtml, resumoLimpo || "");
 
     return (
         <main className="min-h-screen bg-[#F8FAFC] pb-24">
@@ -140,22 +149,35 @@ async function NoticiaLoader({ slug }: { slug: string }) {
                                     {noticia.titulo}
                                 </h1>
 
-                                {/* Resumo Destaque */}
-                                {noticia.resumo && (
-                                    <div className="text-lg md:text-xl text-gray-700 font-semibold leading-relaxed mb-10 border-l-4 border-[#01b0ef] pl-6 py-2 bg-blue-50/50 rounded-r-2xl italic">
-                                        {noticia.resumo}
+                                {/* Resumo Destaque (Lead) */}
+                                {resumoLimpo && (
+                                    <div className="text-base md:text-lg text-slate-700 font-medium leading-relaxed mb-8 border-l-4 border-[#0072CE] pl-5 pr-4 py-3.5 bg-slate-50 rounded-r-2xl">
+                                        {resumoLimpo}
                                     </div>
                                 )}
 
-                                {/* Conteúdo HTML */}
+                                {/* Conteúdo HTML Estruturado */}
                                 <div
-                                    className="prose prose-lg prose-blue max-w-none text-gray-700
-                                    prose-headings:font-black prose-headings:text-[#002241] prose-headings:tracking-tight
-                                    prose-a:text-[#01b0ef] hover:prose-a:text-[#0088b9] prose-a:font-bold prose-a:no-underline hover:prose-a:underline
-                                    prose-img:rounded-3xl prose-img:shadow-xl prose-img:my-8
-                                    prose-p:leading-relaxed prose-p:mb-6"
-                                    dangerouslySetInnerHTML={{ __html: noticia.conteudo }}
+                                    className="noticia-prose"
+                                    dangerouslySetInnerHTML={{ __html: conteudoHtml }}
                                 />
+
+                                {/* Tags da Matéria */}
+                                {tags.length > 0 && (
+                                    <div className="mt-10 pt-6 border-t border-gray-100 flex flex-wrap items-center gap-2">
+                                        <span className="inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-gray-400 mr-1">
+                                            <HiOutlineTag className="w-4 h-4 text-[#0072CE]" /> Assuntos:
+                                        </span>
+                                        {tags.map((tag) => (
+                                            <span
+                                                key={tag}
+                                                className="px-3 py-1 rounded-full bg-blue-50 text-[#004B87] border border-blue-100 text-xs font-bold"
+                                            >
+                                                #{tag}
+                                            </span>
+                                        ))}
+                                    </div>
+                                )}
 
                                 {/* Compartilhamento Rodapé */}
                                 <div className="mt-12 pt-8 border-t border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -266,7 +288,7 @@ async function NoticiaLoader({ slug }: { slug: string }) {
                                             {rec.titulo}
                                         </h3>
                                         <p className="text-gray-500 text-xs line-clamp-2 font-medium flex-1">
-                                            {rec.resumo}
+                                            {cleanResumoEditorial(rec.resumo, rec.titulo, 140) || rec.resumo}
                                         </p>
                                     </div>
                                 </Link>
