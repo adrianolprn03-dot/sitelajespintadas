@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
-import { 
-    FaHammer, FaMapMarker, FaCalendar, FaBuilding, 
+import {
+    FaHammer, FaMapMarker, FaCalendar, FaBuilding,
     FaSpinner, FaArrowRight, FaImage,
     FaCheckCircle, FaExclamationTriangle, FaHardHat, FaInfoCircle,
     FaTable, FaDownload, FaExternalLinkAlt, FaSearch,
@@ -26,6 +26,7 @@ import PageHeader from "@/components/PageHeader";
 import TransparencyFilters from "@/components/transparencia/TransparencyFilters";
 import { exportToCSV, exportToJSON, exportToPDF, exportToXLSX } from "@/lib/exportUtils";
 import BannerPNTP from "@/components/transparencia/BannerPNTP";
+import DeclaracaoInexistenciaCard from "@/components/transparencia/DeclaracaoInexistenciaCard";
 import Image from "next/image";
 
 const CHART_COLORS = ["#1254A3", "#F39A32", "#10B981", "#0284C7", "#8B5CF6", "#F59E0B"];
@@ -106,9 +107,9 @@ export default function ObrasPublicasPage() {
         const fetchObras = async () => {
             setLoading(true);
             try {
-                const query = new URLSearchParams({ 
+                const query = new URLSearchParams({
                     query: busca,
-                    status 
+                    status
                 });
                 const res = await fetch(`/api/obras?${query.toString()}`);
                 const data = await res.json();
@@ -210,32 +211,38 @@ export default function ObrasPublicasPage() {
                 ]}
             />
 
-            <motion.div 
+            <motion.div
                 initial="hidden"
                 animate="visible"
                 variants={containerVariants}
                 className="site-container py-8"
             >
+                <div className="mb-6">
+                    <DeclaracaoInexistenciaCard
+                        modulo="obras_paralisadas"
+                        criterioPntp="10.2"
+                        ocultarSeVazio={true}
+                    />
+                </div>
+
                 {/* Visual Switcher & Exports */}
                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
                     <div className="flex items-center gap-2 bg-white p-1 rounded-xl border border-[#DDE3EA] shadow-sm">
                         <button
                             onClick={() => setAbaVisual("lista")}
-                            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all ${
-                                abaVisual === "lista"
-                                    ? "bg-[#1254A3] text-white shadow-sm"
-                                    : "text-[#5B738B] hover:text-[#12304A]"
-                            }`}
+                            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all ${abaVisual === "lista"
+                                ? "bg-[#1254A3] text-white shadow-sm"
+                                : "text-[#5B738B] hover:text-[#12304A]"
+                                }`}
                         >
                             <FaTable size={13} /> Lista de Obras
                         </button>
                         <button
                             onClick={() => setAbaVisual("graficos")}
-                            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all ${
-                                abaVisual === "graficos"
-                                    ? "bg-[#1254A3] text-white shadow-sm"
-                                    : "text-[#5B738B] hover:text-[#12304A]"
-                            }`}
+                            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all ${abaVisual === "graficos"
+                                ? "bg-[#1254A3] text-white shadow-sm"
+                                : "text-[#5B738B] hover:text-[#12304A]"
+                                }`}
                         >
                             <FaChartPie size={13} /> Gráficos nos Resultados
                         </button>
@@ -407,7 +414,7 @@ export default function ObrasPublicasPage() {
                     <motion.div variants={itemVariants}>
                         <AnimatePresence mode="wait">
                             {loading ? (
-                                <motion.div 
+                                <motion.div
                                     key="loading"
                                     initial={{ opacity: 0 }}
                                     animate={{ opacity: 1 }}
@@ -417,7 +424,7 @@ export default function ObrasPublicasPage() {
                                     <p className="text-xs font-bold text-[#5B738B] uppercase tracking-wider">Carregando obras públicas...</p>
                                 </motion.div>
                             ) : obras.length === 0 ? (
-                                <motion.div 
+                                <motion.div
                                     key="empty"
                                     initial={{ opacity: 0, scale: 0.98 }}
                                     animate={{ opacity: 1, scale: 1 }}
@@ -438,20 +445,19 @@ export default function ObrasPublicasPage() {
                                         const isParalisada = o.status?.toLowerCase() === "paralisada";
 
                                         return (
-                                            <div 
+                                            <div
                                                 key={o.id}
-                                                className={`bg-white rounded-2xl border transition-all p-5 flex flex-col lg:flex-row items-center gap-6 ${
-                                                    isParalisada ? "border-rose-300 bg-rose-50/20" : "border-[#DDE3EA] hover:border-[#1254A3]/40"
-                                                } shadow-sm`}
+                                                className={`bg-white rounded-2xl border transition-all p-5 flex flex-col lg:flex-row items-center gap-6 ${isParalisada ? "border-rose-300 bg-rose-50/20" : "border-[#DDE3EA] hover:border-[#1254A3]/40"
+                                                    } shadow-sm`}
                                             >
                                                 {/* Preview / Thumbnail */}
                                                 <div className="w-full lg:w-36 h-28 bg-[#F5F7FA] rounded-xl shrink-0 overflow-hidden relative border border-[#DDE3EA]">
                                                     {o.imagem ? (
-                                                        <Image 
-                                                            src={o.imagem} 
-                                                            alt={o.titulo} 
-                                                            fill 
-                                                            className="object-cover" 
+                                                        <Image
+                                                            src={o.imagem}
+                                                            alt={o.titulo}
+                                                            fill
+                                                            className="object-cover"
                                                         />
                                                     ) : (
                                                         <div className="h-full flex items-center justify-center text-slate-300">
@@ -514,11 +520,11 @@ export default function ObrasPublicasPage() {
                                                                 {isConcluida ? "Conclusão" : isParalisada ? "Prev. Reinício" : "Previsão"}
                                                             </span>
                                                             <span className="text-xs font-bold text-[#1254A3]">
-                                                                {isParalisada && o.previsaoReinicio 
+                                                                {isParalisada && o.previsaoReinicio
                                                                     ? new Date(o.previsaoReinicio).toLocaleDateString("pt-BR")
-                                                                    : o.previsaoTermino 
-                                                                    ? new Date(o.previsaoTermino).toLocaleDateString("pt-BR") 
-                                                                    : "N/I"}
+                                                                    : o.previsaoTermino
+                                                                        ? new Date(o.previsaoTermino).toLocaleDateString("pt-BR")
+                                                                        : "N/I"}
                                                             </span>
                                                         </div>
                                                     </div>
@@ -531,14 +537,13 @@ export default function ObrasPublicasPage() {
                                                         <span className="text-[#1254A3]">{o.percentual}%</span>
                                                     </div>
                                                     <div className="h-2 w-full bg-[#DDE3EA] rounded-full overflow-hidden">
-                                                        <div 
+                                                        <div
                                                             style={{ width: `${o.percentual}%` }}
-                                                            className={`h-full rounded-full transition-all duration-500 ${
-                                                                isParalisada ? "bg-rose-500" : isConcluida ? "bg-emerald-600" : "bg-[#1254A3]"
-                                                            }`}
+                                                            className={`h-full rounded-full transition-all duration-500 ${isParalisada ? "bg-rose-500" : isConcluida ? "bg-emerald-600" : "bg-[#1254A3]"
+                                                                }`}
                                                         />
                                                     </div>
-                                                    <button 
+                                                    <button
                                                         onClick={() => setSelectedObra(o)}
                                                         className="mt-2 h-9 bg-[#1254A3] text-white rounded-xl text-xs font-bold hover:bg-[#0d3f7c] transition-all flex items-center justify-center gap-2 shadow-sm active:scale-95 cursor-pointer"
                                                     >
@@ -582,7 +587,7 @@ export default function ObrasPublicasPage() {
 
                     <div className="text-center pt-4">
                         <p className="text-xs text-[#5B738B]">
-                            PORTAL DA TRANSPARÊNCIA • PREFEITURA DE LAJES PINTADAS/RN <br/>
+                            PORTAL DA TRANSPARÊNCIA • PREFEITURA DE LAJES PINTADAS/RN <br />
                             <span className="italic">Processamento de dados em conformidade com a Lei de Acesso à Informação (Lei 12.527/11) e Matriz PNTP 2026.</span>
                         </p>
                     </div>
@@ -600,7 +605,7 @@ export default function ObrasPublicasPage() {
                             onClick={() => setSelectedObra(null)}
                             className="absolute inset-0 bg-[#12304A]/60 backdrop-blur-sm"
                         />
-                        
+
                         <motion.div
                             initial={{ opacity: 0, scale: 0.95, y: 15 }}
                             animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -628,7 +633,7 @@ export default function ObrasPublicasPage() {
                                         {selectedObra.titulo}
                                     </h2>
                                 </div>
-                                <button 
+                                <button
                                     onClick={() => setSelectedObra(null)}
                                     className="w-9 h-9 bg-white border border-[#DDE3EA] rounded-xl flex items-center justify-center text-[#5B738B] hover:text-[#12304A] hover:bg-slate-100 transition-all cursor-pointer"
                                 >
@@ -693,7 +698,7 @@ export default function ObrasPublicasPage() {
                                             <p className="text-xs font-bold text-[#5B738B] uppercase tracking-wider mb-1">Execução Física</p>
                                             <p className="text-3xl font-black text-[#1254A3] mb-3">{selectedObra.percentual}% executado</p>
                                             <div className="h-3 w-full bg-[#DDE3EA] rounded-full overflow-hidden">
-                                                <div 
+                                                <div
                                                     style={{ width: `${selectedObra.percentual}%` }}
                                                     className="h-full bg-[#1254A3] rounded-full"
                                                 />
@@ -709,8 +714,8 @@ export default function ObrasPublicasPage() {
                                             </div>
                                             <div>
                                                 <span className="text-[#5B738B] block">
-                                                    {selectedObra.status?.toLowerCase() === "concluida" 
-                                                        ? "Data Efetiva de Conclusão:" 
+                                                    {selectedObra.status?.toLowerCase() === "concluida"
+                                                        ? "Data Efetiva de Conclusão:"
                                                         : "Previsão de Término:"}
                                                 </span>
                                                 <span className="font-bold text-[#1254A3]">
@@ -857,7 +862,7 @@ export default function ObrasPublicasPage() {
 
                             {/* Modal Footer */}
                             <div className="p-4 bg-[#F5F7FA] border-t border-[#DDE3EA] flex items-center justify-end">
-                                <button 
+                                <button
                                     onClick={() => setSelectedObra(null)}
                                     className="px-6 py-2 bg-[#1254A3] text-white rounded-xl text-xs font-bold hover:bg-[#0d3f7c] transition-all shadow-sm cursor-pointer"
                                 >

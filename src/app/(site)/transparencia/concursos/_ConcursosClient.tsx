@@ -9,6 +9,7 @@ import {
 import { motion, AnimatePresence } from "framer-motion";
 import PageHeader from "@/components/PageHeader";
 import BannerPNTP from "@/components/transparencia/BannerPNTP";
+import DeclaracaoInexistenciaCard from "@/components/transparencia/DeclaracaoInexistenciaCard";
 import TransparencyFilters from "@/components/transparencia/TransparencyFilters";
 import { exportToPDF, exportToCSV, exportToJSON, exportToXLSX } from "@/lib/exportUtils";
 
@@ -130,6 +131,15 @@ export default function ConcursosClient({
             )}
 
             <div className="site-container py-12">
+                <div className="mb-8">
+                    <DeclaracaoInexistenciaCard
+                        modulo="concursos_selecoes"
+                        criterioPntp="6.4"
+                        exercicio={year !== "TODOS" ? year : undefined}
+                        ocultarSeVazio={true}
+                    />
+                </div>
+
                 {/* Bento Stats */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
                     <motion.div 

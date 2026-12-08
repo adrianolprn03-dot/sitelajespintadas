@@ -9,6 +9,7 @@ import { FaExternalLinkAlt, FaFile } from "react-icons/fa";
 import { motion } from "framer-motion";
 import PageHeader from "@/components/PageHeader";
 import BannerPNTP from "@/components/transparencia/BannerPNTP";
+import DeclaracaoInexistenciaCard from "@/components/transparencia/DeclaracaoInexistenciaCard";
 import Link from "next/link";
 import ExportButtons from "@/components/transparencia/ExportButtons";
 
@@ -81,6 +82,14 @@ export default function RenunciasClientPage({ initialData }: { initialData: Renu
                 variants={containerVariants}
                 className="site-container py-12 -mt-12 relative z-30"
             >
+                <div className="mb-8">
+                    <DeclaracaoInexistenciaCard
+                        modulo="renuncia_receita"
+                        criterioPntp="16.1"
+                        ocultarSeVazio={true}
+                    />
+                </div>
+
                 {/* Intro & Info Banner */}
                 <motion.div variants={itemVariants} className="bg-white/60 backdrop-blur-xl border border-orange-100 rounded-[2.5rem] p-8 mb-12 shadow-2xl shadow-orange-500/5 relative overflow-hidden group">
                     <div className="relative z-10 flex flex-col md:flex-row gap-8 items-start">

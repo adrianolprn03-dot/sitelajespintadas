@@ -1,4 +1,5 @@
 import PageHeader from "@/components/PageHeader";
+import DeclaracaoInexistenciaCard from "@/components/transparencia/DeclaracaoInexistenciaCard";
 import { Handshake, Info, FileText, ExternalLink } from "lucide-react";
 import Link from "next/link";
 
@@ -23,6 +24,13 @@ export default function AcordosFirmadosPage() {
             />
 
             <div className="site-container py-16">
+                <div className="mb-8">
+                    <DeclaracaoInexistenciaCard
+                        modulo="acordos_sem_repasse"
+                        criterioPntp="5.3"
+                        ocultarSeVazio={true}
+                    />
+                </div>
                 <div className="bg-white rounded-[2rem] p-12 shadow-xl border border-slate-100 relative overflow-hidden">
                     <div className="absolute top-0 right-0 p-12 opacity-5 pointer-events-none">
                         <Handshake size={200} />

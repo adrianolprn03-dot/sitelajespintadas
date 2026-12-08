@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import EmendasClientPage from "./EmendasClientPage";
 import { FaCoins, FaUserTie, FaHandshake, FaChartPie, FaCalendarCheck } from "react-icons/fa";
 import BannerPNTP from "@/components/transparencia/BannerPNTP";
+import DeclaracaoInexistenciaCard from "@/components/transparencia/DeclaracaoInexistenciaCard";
 
 export const metadata: Metadata = {
     title: "Emendas Parlamentares | Portal da Transparência",
@@ -46,6 +47,14 @@ export default async function EmendasTransparencyPage() {
             />
 
             <div className="site-container py-12 -mt-12 relative z-30">
+                <div className="mb-8">
+                    <DeclaracaoInexistenciaCard
+                        modulo="emendas_parlamentares"
+                        criterioPntp="17.1"
+                        ocultarSeVazio={true}
+                    />
+                </div>
+
                 {/* Info & Legal Banner */}
                 <div className="bg-white/60 backdrop-blur-xl border border-blue-100 rounded-[2.5rem] p-8 md:p-10 mb-12 shadow-2xl shadow-blue-500/5 flex flex-col md:flex-row items-center gap-8 group">
                     <div className="w-16 h-16 bg-blue-600 rounded-2xl flex items-center justify-center text-white shadow-xl shadow-blue-500/30 group-hover:scale-110 transition-transform duration-500">

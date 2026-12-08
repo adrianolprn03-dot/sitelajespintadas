@@ -190,6 +190,7 @@ export async function POST(req: NextRequest) {
             "/admin/pntp",
             "/admin/declaracoes",
             modelo.rotaPublica,
+            ...(modelo.slug === "concursos_selecoes" ? ["/transparencia/processo-seletivo"] : []),
             modelo.rotaAdmin,
         ]);
 
