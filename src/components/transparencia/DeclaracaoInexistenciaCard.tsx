@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { ShieldCheck, FileDown, Calendar, Building2, UserCheck, Scale, ExternalLink } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { AlertTriangle, ChevronDown, FileDown } from "lucide-react";
 import { obterModeloDeclaracao } from "@/lib/declaracoes-catalogo";
+import { detectarDivergenciaExercicioDeclaracao } from "@/lib/declaracao-validacao";
 import { exportToPDF } from "@/lib/exportUtils";
 import { MUNICIPIO } from "@/config/municipio";
 
@@ -24,15 +25,34 @@ export interface DeclaracaoPublica {
     ativa: boolean;
 }
 
-interface DeclaracaoInexistenciaCardProps {
+export interface DeclaracaoStatus {
+    loading: boolean;
+    error: boolean;
+    hasDeclaracao: boolean;
+    declaracao: DeclaracaoPublica | null;
+}
+
+export interface DeclaracaoInexistenciaCardProps {
     modulo: string;
     criterioPntp?: string;
     exercicio?: number | string;
     declaracaoInicial?: DeclaracaoPublica | null;
+    titulo?: string;
+    escopo?: string;
     tituloFallback?: string;
     textoFallback?: string;
     ocultarSeVazio?: boolean;
+    ocultarQuandoBuscaAtiva?: boolean;
+    buscaAtiva?: boolean;
     compacto?: boolean;
+    onStatusChange?: (status: DeclaracaoStatus) => void;
+}
+
+function normalizarExercicio(exercicio?: number | string): string {
+    if (exercicio === undefined || exercicio === null) return "";
+    const valor = String(exercicio).trim();
+    if (!valor || valor.toUpperCase() === "TODOS") return "";
+    return valor;
 }
 
 export default function DeclaracaoInexistenciaCard({
@@ -40,96 +60,165 @@ export default function DeclaracaoInexistenciaCard({
     criterioPntp,
     exercicio,
     declaracaoInicial = null,
+    titulo,
+    escopo,
     tituloFallback,
-    textoFallback,
-    ocultarSeVazio = false,
+    ocultarSeVazio = true,
+    ocultarQuandoBuscaAtiva = true,
+    buscaAtiva = false,
     compacto = false,
+    onStatusChange,
 }: DeclaracaoInexistenciaCardProps) {
     const modelo = obterModeloDeclaracao(modulo || criterioPntp);
-    const [declaracao, setDeclaracao] = useState<DeclaracaoPublica | null>(declaracaoInicial);
-    const [carregado, setCarregado] = useState<boolean>(Boolean(declaracaoInicial));
+    const exercicioNormalizado = normalizarExercicio(exercicio);
 
-    useEffect(() => {
+    const [declaracao, setDeclaracao] = useState<DeclaracaoPublica | null>(declaracaoInicial);
+    const [carregando, setCarregando] = useState<boolean>(!declaracaoInicial);
+    const [erro, setErro] = useState<boolean>(false);
+
+    const notificarStatus = useCallback(
+        (status: DeclaracaoStatus) => {
+            onStatusChange?.(status);
+        },
+        [onStatusChange]
+    );
+
+    const carregarDeclaracao = useCallback(async () => {
         if (declaracaoInicial) {
             setDeclaracao(declaracaoInicial);
-            setCarregado(true);
+            setCarregando(false);
+            setErro(false);
+            notificarStatus({
+                loading: false,
+                error: false,
+                hasDeclaracao: true,
+                declaracao: declaracaoInicial,
+            });
             return;
         }
 
-        let active = true;
-        const fetchDeclaracao = async () => {
-            try {
-                const params = new URLSearchParams();
-                params.set("modulo", modulo);
-                params.set("apenasAtivas", "true");
-                if (criterioPntp) params.set("criterioPntp", criterioPntp);
-                if (exercicio && String(exercicio).trim() !== "") {
-                    params.set("exercicio", String(exercicio));
-                }
+        setDeclaracao(null);
+        setCarregando(true);
+        setErro(false);
+        notificarStatus({
+            loading: true,
+            error: false,
+            hasDeclaracao: false,
+            declaracao: null,
+        });
 
-                let res = await fetch(`/api/declaracoes?${params.toString()}`, {
-                    cache: "no-store",
-                });
-                let data = res.ok ? await res.json() : { items: [] };
-
-                if ((!data.items || data.items.length === 0) && exercicio) {
-                    const fallbackParams = new URLSearchParams();
-                    fallbackParams.set("modulo", modulo);
-                    fallbackParams.set("apenasAtivas", "true");
-                    if (criterioPntp) fallbackParams.set("criterioPntp", criterioPntp);
-                    res = await fetch(`/api/declaracoes?${fallbackParams.toString()}`, {
-                        cache: "no-store",
-                    });
-                    if (res.ok) {
-                        data = await res.json();
-                    }
-                }
-
-                if (active) {
-                    setDeclaracao(data.items?.[0] || null);
-                }
-            } catch {
-                if (active) setDeclaracao(null);
-            } finally {
-                if (active) setCarregado(true);
+        try {
+            const params = new URLSearchParams();
+            params.set("modulo", modulo);
+            params.set("apenasAtivas", "true");
+            if (criterioPntp) params.set("criterioPntp", criterioPntp);
+            if (exercicioNormalizado) {
+                params.set("exercicio", exercicioNormalizado);
             }
-        };
 
-        fetchDeclaracao();
-        return () => {
-            active = false;
-        };
-    }, [modulo, criterioPntp, exercicio, declaracaoInicial]);
+            const res = await fetch(`/api/declaracoes?${params.toString()}`, {
+                cache: "no-store",
+            });
 
-    if (!carregado && ocultarSeVazio) {
+            if (!res.ok) {
+                throw new Error(`HTTP ${res.status}`);
+            }
+
+            const data = await res.json();
+            const registro: DeclaracaoPublica | null = data.items?.[0] || null;
+            setDeclaracao(registro);
+            setErro(false);
+            setCarregando(false);
+            notificarStatus({
+                loading: false,
+                error: false,
+                hasDeclaracao: Boolean(registro),
+                declaracao: registro,
+            });
+        } catch {
+            setDeclaracao(null);
+            setErro(true);
+            setCarregando(false);
+            notificarStatus({
+                loading: false,
+                error: true,
+                hasDeclaracao: false,
+                declaracao: null,
+            });
+        }
+    }, [modulo, criterioPntp, exercicioNormalizado, declaracaoInicial, notificarStatus]);
+
+    useEffect(() => {
+        void carregarDeclaracao();
+    }, [carregarDeclaracao]);
+
+    if (ocultarQuandoBuscaAtiva && buscaAtiva) {
         return null;
     }
 
-    if (carregado && !declaracao && ocultarSeVazio) {
+    if (erro) {
+        return (
+            <section
+                aria-label="Erro ao consultar declaração oficial"
+                className="bg-white rounded-2xl border border-rose-200 p-5 text-left flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
+            >
+                <p className="text-xs sm:text-sm font-medium text-slate-700">
+                    Não foi possível consultar a declaração oficial para o período selecionado.
+                </p>
+                <button
+                    type="button"
+                    onClick={() => void carregarDeclaracao()}
+                    className="w-full sm:w-auto px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition-colors shrink-0 cursor-pointer"
+                >
+                    Tentar novamente
+                </button>
+            </section>
+        );
+    }
+
+    if (carregando) {
+        if (ocultarSeVazio) return null;
+        return (
+            <section
+                aria-label="Carregando declaração oficial"
+                className="bg-white rounded-2xl border border-slate-200 p-5 text-left"
+            >
+                <p className="text-xs sm:text-sm text-slate-500 font-medium">
+                    Consultando declaração oficial do período...
+                </p>
+            </section>
+        );
+    }
+
+    if (!declaracao) {
         return null;
     }
 
-    if (!declaracao && !textoFallback) {
-        return null;
-    }
-
-    const anoRef = declaracao?.exercicio || Number(exercicio) || new Date().getFullYear();
-    const competenciaRef = declaracao?.competencia || "Exercício Anual";
-    const criterioEfetivo = declaracao?.criterioPntp || criterioPntp || modelo.criterioPntp;
-    const orgaoRef = declaracao?.orgaoResponsavel || modelo.orgaoResponsavelPadrao;
-    const responsavelRef = declaracao?.responsavelNome || modelo.responsavelNomePadrao;
-    const cargoRef = declaracao?.responsavelCargo || modelo.responsavelCargoPadrao;
-    const fundamentoRef = declaracao?.fundamentoLegal || modelo.fundamentoLegalPadrao;
-    const textoOficial = declaracao?.textoDeclaracao || textoFallback || "";
+    const anoRef = declaracao.exercicio;
+    const competenciaRef = declaracao.competencia || "Exercício Anual";
+    const periodoCoberto =
+        competenciaRef && competenciaRef !== String(anoRef)
+            ? `Exercício ${anoRef} (${competenciaRef})`
+            : `Exercício ${anoRef}`;
+    const criterioEfetivo = declaracao.criterioPntp || criterioPntp || modelo.criterioPntp;
+    const orgaoRef = declaracao.orgaoResponsavel || modelo.orgaoResponsavelPadrao;
+    const responsavelRef = declaracao.responsavelNome || modelo.responsavelNomePadrao;
+    const cargoRef = declaracao.responsavelCargo || modelo.responsavelCargoPadrao;
+    const fundamentoRef = declaracao.fundamentoLegal || modelo.fundamentoLegalPadrao;
+    const assuntoTitulo = titulo || tituloFallback || modelo.titulo;
     const tipoLabel =
-        declaracao?.tipoSituacao === "nao_aplicavel"
+        declaracao.tipoSituacao === "nao_aplicavel"
             ? "Declaração de Não Aplicabilidade Legal"
-            : "Declaração Oficial de Inexistência / Não Ocorrência";
+            : "Declaração Oficial de Inexistência";
 
-    const dataRef = declaracao?.dataConferencia || declaracao?.dataEmissao;
-    const dataFormatada = dataRef
-        ? new Date(dataRef).toLocaleDateString("pt-BR")
+    const dataEmissaoFormatada = declaracao.dataEmissao
+        ? new Date(declaracao.dataEmissao).toLocaleDateString("pt-BR")
         : new Date().toLocaleDateString("pt-BR");
+    const dataConferenciaFormatada = declaracao.dataConferencia
+        ? new Date(declaracao.dataConferencia).toLocaleDateString("pt-BR")
+        : dataEmissaoFormatada;
+
+    const divergencia = detectarDivergenciaExercicioDeclaracao(declaracao);
 
     const handleDownloadPDF = () => {
         const rows = [
@@ -138,31 +227,43 @@ export default function DeclaracaoInexistenciaCard({
                 "Informação Oficial": `${MUNICIPIO.nomeCompleto} (${MUNICIPIO.uf}) — CNPJ ${MUNICIPIO.cnpj}`,
             },
             {
+                "Referência": "Identificador do Registro",
+                "Informação Oficial": declaracao.id,
+            },
+            {
                 "Referência": "Tipo de Ato",
                 "Informação Oficial": tipoLabel,
             },
             {
-                "Referência": "Assunto / Transparência",
-                "Informação Oficial": tituloFallback || modelo.titulo,
+                "Referência": "Assunto",
+                "Informação Oficial": assuntoTitulo,
+            },
+            ...(escopo
+                ? [
+                      {
+                          "Referência": "Alcance / Recorte",
+                          "Informação Oficial": escopo,
+                      },
+                  ]
+                : []),
+            {
+                "Referência": "Período Coberto",
+                "Informação Oficial": periodoCoberto,
             },
             {
                 "Referência": "Critério PNTP 2026",
                 "Informação Oficial": criterioEfetivo ? `Critério ${criterioEfetivo}` : "PNTP 2026",
             },
             {
-                "Referência": "Exercício / Competência",
-                "Informação Oficial": `${anoRef}${competenciaRef ? ` • ${competenciaRef}` : ""}`,
-            },
-            {
                 "Referência": "Texto Oficial da Declaração",
-                "Informação Oficial": textoOficial,
+                "Informação Oficial": declaracao.textoDeclaracao,
             },
             {
                 "Referência": "Fundamento Legal",
                 "Informação Oficial": fundamentoRef,
             },
             {
-                "Referência": "Órgão Responsável",
+                "Referência": "Órgão Emissor",
                 "Informação Oficial": orgaoRef,
             },
             {
@@ -170,131 +271,152 @@ export default function DeclaracaoInexistenciaCard({
                 "Informação Oficial": `${responsavelRef}${cargoRef ? ` — ${cargoRef}` : ""}`,
             },
             {
-                "Referência": "Data de Emissão / Conferência",
-                "Informação Oficial": dataFormatada,
+                "Referência": "Data de Emissão",
+                "Informação Oficial": dataEmissaoFormatada,
+            },
+            {
+                "Referência": "Data de Conferência",
+                "Informação Oficial": dataConferenciaFormatada,
             },
         ];
 
         exportToPDF(
             rows,
-            `declaracao_inexistencia_${modulo}_${anoRef}_lajes_pintadas`,
-            `${tipoLabel} — ${tituloFallback || modelo.titulo}`,
+            `declaracao_${declaracao.modulo || modulo}_${anoRef}_${declaracao.id.slice(-6)}`,
+            `${tipoLabel} — ${assuntoTitulo}`,
             {
                 orgao: orgaoRef,
-                periodo: `${anoRef} (${competenciaRef})`,
-                fonte: "Portal da Transparência — Certidão de Inexistência PNTP 2026",
+                periodo: periodoCoberto,
+                fonte: "Portal da Transparência — Prefeitura Municipal de Lajes Pintadas/RN",
             }
         );
     };
 
     return (
         <section
-            aria-label={tipoLabel}
-            className="bg-white rounded-3xl border border-blue-200 shadow-sm overflow-hidden"
+            aria-label={`${tipoLabel} — ${assuntoTitulo}`}
+            data-declaracao-id={declaracao.id}
+            data-declaracao-exercicio={anoRef}
+            className="bg-white rounded-2xl border border-slate-200 shadow-xs text-left w-full overflow-hidden"
         >
-            <div className="h-1.5 w-full bg-gradient-to-r from-[#0072CE] via-[#1254A3] to-[#FACC15]" />
-
-            <div className={compacto ? "p-5 sm:p-6 space-y-4" : "p-6 sm:p-8 space-y-6"}>
-                {/* Cabeçalho Institucional */}
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-5">
-                    <div className="flex items-start gap-4">
-                        <div className="w-12 h-12 rounded-2xl bg-blue-50 text-[#0072CE] border border-blue-200 flex items-center justify-center shrink-0">
-                            <ShieldCheck className="w-6 h-6" />
-                        </div>
-                        <div className="space-y-1.5">
-                            <div className="flex flex-wrap items-center gap-2">
-                                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FACC15] text-[#0F2942] text-[10px] font-black uppercase tracking-wider">
-                                    {tipoLabel} • PNTP 2026
+            <div className={compacto ? "p-5 space-y-4" : "p-5 sm:p-6 space-y-5"}>
+                {/* Cabeçalho: título e período à esquerda; botão à direita no desktop e abaixo no celular */}
+                <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 border-b border-slate-100 pb-4">
+                    <div className="space-y-1.5 min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                            <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                                {tipoLabel}
+                            </span>
+                            {escopo && (
+                                <span className="inline-flex items-center px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200 text-xs font-medium">
+                                    Alcance: {escopo}
                                 </span>
-                                {criterioEfetivo && (
-                                    <span className="px-2.5 py-1 rounded-full bg-blue-50 text-[#0072CE] border border-blue-200 text-[10px] font-black uppercase">
-                                        Critério {criterioEfetivo}
-                                    </span>
-                                )}
-                                <span className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">
-                                    Exercício {anoRef}
-                                    {competenciaRef && competenciaRef !== String(anoRef)
-                                        ? ` • ${competenciaRef}`
-                                        : ""}
-                                </span>
-                            </div>
-
-                            <h3 className="text-lg sm:text-xl font-black text-[#0F2942] tracking-tight">
-                                {tituloFallback || modelo.titulo}
-                            </h3>
-                            <p className="text-xs text-slate-500 font-medium">
-                                {MUNICIPIO.nomeCompleto} ({MUNICIPIO.uf}) • CNPJ {MUNICIPIO.cnpj}
-                            </p>
+                            )}
                         </div>
+
+                        <h3 className="text-base sm:text-lg font-bold text-slate-900 leading-snug break-words">
+                            {assuntoTitulo}
+                        </h3>
+
+                        <p className="text-xs sm:text-sm font-semibold text-[#0072CE]">
+                            Período coberto: {periodoCoberto}
+                        </p>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-2 shrink-0">
-                        {declaracao?.arquivoAssinadoUrl && (
+                    <div className="shrink-0 w-full sm:w-auto">
+                        {declaracao.arquivoAssinadoUrl ? (
                             <a
                                 href={declaracao.arquivoAssinadoUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="px-4 py-2.5 rounded-xl bg-[#FACC15] hover:bg-[#eab308] text-[#0F2942] text-xs font-black flex items-center gap-2 shadow-sm transition cursor-pointer"
+                                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#0072CE] hover:bg-[#005ba6] text-white text-xs font-semibold transition-colors whitespace-nowrap"
                             >
-                                <ExternalLink className="w-3.5 h-3.5" />
-                                PDF Assinado
+                                <FileDown className="w-4 h-4 shrink-0" />
+                                Baixar declaração (PDF)
                             </a>
+                        ) : (
+                            <button
+                                type="button"
+                                onClick={handleDownloadPDF}
+                                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#0072CE] hover:bg-[#005ba6] text-white text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
+                            >
+                                <FileDown className="w-4 h-4 shrink-0" />
+                                Baixar declaração (PDF)
+                            </button>
                         )}
-                        <button
-                            type="button"
-                            onClick={handleDownloadPDF}
-                            className="px-4 py-2.5 rounded-xl bg-[#0072CE] hover:bg-[#005ba6] text-white text-xs font-bold flex items-center gap-2 shadow-sm transition cursor-pointer"
-                        >
-                            <FileDown className="w-4 h-4" />
-                            Baixar Declaração Oficial (PDF)
-                        </button>
                     </div>
                 </div>
 
-                {/* Corpo da Declaração Oficial */}
-                <div className="bg-[#F4F7FB] rounded-2xl p-5 sm:p-6 border border-[#DDE3EA]">
-                    <p className="text-sm sm:text-base text-[#0F2942] font-medium leading-relaxed">
-                        {textoOficial}
+                {/* Aviso discreto quando houver divergência entre o exercício cadastrado e o texto oficial */}
+                {divergencia.divergente && divergencia.mensagem && (
+                    <div
+                        role="note"
+                        className="bg-amber-50 border border-amber-200 rounded-xl p-3.5 flex items-start gap-2.5 text-xs text-amber-900"
+                    >
+                        <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+                        <p className="leading-relaxed">{divergencia.mensagem}</p>
+                    </div>
+                )}
+
+                {/* Texto oficial */}
+                <div className="bg-slate-50 border border-slate-200/80 rounded-xl p-4 sm:p-5">
+                    <p className="text-sm sm:text-[15px] text-slate-800 leading-relaxed break-words">
+                        {declaracao.textoDeclaracao}
                     </p>
                 </div>
 
-                {/* Metadados Auditáveis */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-                    <div className="bg-slate-50/80 rounded-xl p-3.5 border border-slate-200/80 flex items-start gap-2.5">
-                        <Building2 className="w-4 h-4 text-[#0072CE] shrink-0 mt-0.5" />
-                        <div>
-                            <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider block">
-                                Órgão Responsável
-                            </span>
-                            <span className="font-bold text-slate-800">{orgaoRef}</span>
-                        </div>
+                {/* Metadados principais */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm text-slate-700">
+                    <div>
+                        <span className="block text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                            Órgão emissor
+                        </span>
+                        <span className="font-semibold text-slate-900 break-words">{orgaoRef}</span>
                     </div>
-
-                    <div className="bg-slate-50/80 rounded-xl p-3.5 border border-slate-200/80 flex items-start gap-2.5">
-                        <UserCheck className="w-4 h-4 text-[#0072CE] shrink-0 mt-0.5" />
-                        <div>
-                            <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider block">
-                                Emissão e Conferência
-                            </span>
-                            <span className="font-bold text-slate-800 block">{responsavelRef}</span>
-                            <span className="text-[11px] text-slate-500 flex items-center gap-1 mt-0.5">
-                                <Calendar className="w-3 h-3" /> Atualizado em {dataFormatada}
-                            </span>
-                        </div>
-                    </div>
-
-                    <div className="bg-slate-50/80 rounded-xl p-3.5 border border-slate-200/80 flex items-start gap-2.5">
-                        <Scale className="w-4 h-4 text-[#0072CE] shrink-0 mt-0.5" />
-                        <div>
-                            <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider block">
-                                Fundamento Legal
-                            </span>
-                            <span className="font-semibold text-slate-700 leading-snug block">
-                                {fundamentoRef}
-                            </span>
-                        </div>
+                    <div>
+                        <span className="block text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                            Data de emissão
+                        </span>
+                        <span className="font-semibold text-slate-900">{dataEmissaoFormatada}</span>
                     </div>
                 </div>
+
+                {/* Detalhes agrupados do documento */}
+                <details className="group border border-slate-200 rounded-xl bg-slate-50/50">
+                    <summary className="list-none cursor-pointer px-4 py-2.5 flex items-center justify-between text-xs font-semibold text-slate-700 hover:text-slate-900 select-none">
+                        <span>Detalhes do documento</span>
+                        <ChevronDown className="w-4 h-4 text-slate-500 transition-transform group-open:rotate-180" />
+                    </summary>
+                    <dl className="px-4 pb-4 pt-2 border-t border-slate-200/80 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-slate-600">
+                        <div>
+                            <dt className="font-semibold text-slate-700">CNPJ</dt>
+                            <dd className="break-words">
+                                {MUNICIPIO.cnpj} — {MUNICIPIO.nomeCompleto} ({MUNICIPIO.uf})
+                            </dd>
+                        </div>
+                        <div>
+                            <dt className="font-semibold text-slate-700">Critério PNTP</dt>
+                            <dd>{criterioEfetivo ? `Critério ${criterioEfetivo} — PNTP 2026` : "PNTP 2026"}</dd>
+                        </div>
+                        <div className="sm:col-span-2">
+                            <dt className="font-semibold text-slate-700">Fundamento legal</dt>
+                            <dd className="break-words">{fundamentoRef}</dd>
+                        </div>
+                        <div>
+                            <dt className="font-semibold text-slate-700">Responsável</dt>
+                            <dd className="break-words">
+                                {responsavelRef}
+                                {cargoRef ? ` (${cargoRef})` : ""}
+                            </dd>
+                        </div>
+                        <div>
+                            <dt className="font-semibold text-slate-700">Conferência / Registro</dt>
+                            <dd className="break-words">
+                                {dataConferenciaFormatada} • ID {declaracao.id}
+                            </dd>
+                        </div>
+                    </dl>
+                </details>
             </div>
         </section>
     );

@@ -2,7 +2,9 @@
 
 import React, { useState, useEffect } from "react";
 import PageHeader from "@/components/PageHeader";
-import BannerPNTP from "@/components/transparencia/BannerPNTP";
+import SobreOsDados from "@/components/transparencia/SobreOsDados";
+import DeclaracaoInexistenciaCard, { type DeclaracaoPublica } from "@/components/transparencia/DeclaracaoInexistenciaCard";
+import EstadoConsulta from "@/components/transparencia/EstadoConsulta";
 import TransparencyFilters from "@/components/transparencia/TransparencyFilters";
 import { exportToCSV, exportToJSON, exportToPDF, exportToXLSX } from "@/lib/exportUtils";
 import {
@@ -73,6 +75,7 @@ type Declaracao = {
 
 export default function FilaCrechesPage() {
     const [loading, setLoading] = useState(true);
+    const [erro, setErro] = useState(false);
     const [declaracao, setDeclaracao] = useState<Declaracao | null>(null);
     const [criterios, setCriterios] = useState<CriterioPrioridade[]>([]);
     const [unidades, setUnidades] = useState<Unidade[]>([]);
@@ -83,17 +86,24 @@ export default function FilaCrechesPage() {
 
     const fetchData = async () => {
         setLoading(true);
+        setErro(false);
         try {
-            const res = await fetch(`/api/transparencia/fila-creches?ano=${ano}`);
+            const res = await fetch(`/api/transparencia/fila-creches?ano=${ano}`, {
+                cache: "no-store",
+            });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const data = await res.json();
             if (data.sucesso) {
                 setDeclaracao(data.declaracao);
                 setCriterios(data.criteriosPrioridade || []);
                 setUnidades(data.unidades || []);
                 setFila(data.fila || []);
+            } else {
+                setErro(true);
             }
         } catch (error) {
             console.error("Erro ao carregar fila de creches:", error);
+            setErro(true);
         } finally {
             setLoading(false);
         }
@@ -155,14 +165,7 @@ export default function FilaCrechesPage() {
                 ]}
             />
 
-            <div className="site-container py-8 space-y-8">
-                {/* Banner de Conformidade PNTP */}
-                <BannerPNTP
-                    criterio="19.2"
-                    requisito="Divulga a lista de espera para vagas nas creches públicas, contendo a data da solicitação, critérios de priorização de acesso e data da última atualização?"
-                    status="Atende com Declaração Oficial de Inexistência"
-                />
-
+            <main className="site-container py-8 space-y-8">
                 {/* Abas de Navegação */}
                 <div className="flex flex-wrap gap-2 border-b border-gray-200 pb-2">
                     <button
@@ -214,75 +217,24 @@ export default function FilaCrechesPage() {
                 {/* ABA 1: DECLARAÇÃO OFICIAL */}
                 {abaAtiva === "declaracao" && (
                     <div className="space-y-6">
-                        <div className="bg-gradient-to-br from-[#0B2545] via-[#1254A3] to-[#1E3A8A] text-white rounded-3xl p-8 sm:p-10 shadow-xl relative overflow-hidden">
-                            <div className="absolute top-0 right-0 w-80 h-80 bg-white/5 rounded-full blur-3xl -mr-20 -mt-20 pointer-events-none" />
-
-                            <div className="relative z-10 space-y-6">
-                                <div className="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-white/15">
-                                    <div className="flex items-center gap-4">
-                                        <div className="w-14 h-14 rounded-2xl bg-amber-400 text-slate-900 flex items-center justify-center font-bold text-2xl shadow-lg">
-                                            <FaCheckCircle className="w-8 h-8 text-[#0B2545]" />
-                                        </div>
-                                        <div>
-                                            <span className="text-[11px] font-black uppercase tracking-widest text-amber-300 block">
-                                                Programa Nacional de Transparência Pública • Critério PNTP
-                                            </span>
-                                            <h2 className="text-xl sm:text-2xl font-black text-white">
-                                                Declaração Oficial de Inexistência de Fila de Espera
-                                            </h2>
-                                        </div>
-                                    </div>
-
-                                    <div className="flex items-center gap-2 bg-white/10 backdrop-blur-md px-4 py-2 rounded-full border border-white/20 text-xs font-semibold text-white">
-                                        <FaCalendarAlt className="text-amber-300" />
-                                        <span>Atualização Oficial: <strong>{declaracao?.dataConferencia ? new Date(declaracao.dataConferencia).toLocaleDateString("pt-BR") : "01/06/2026"}</strong></span>
-                                    </div>
-                                </div>
-
-                                <div className="space-y-4">
-                                    <p className="text-blue-100 text-sm font-semibold uppercase tracking-wider">
-                                        {declaracao?.orgaoResponsavel || "Secretaria Municipal de Educação, Cultura e Desportos de Lajes Pintadas/RN"}
-                                    </p>
-
-                                    <div className="bg-white/10 backdrop-blur-md p-6 sm:p-8 rounded-2xl border-l-4 border-amber-400 border border-white/15 text-white shadow-inner">
-                                        <p className="text-base sm:text-lg leading-relaxed font-medium">
-                                            “{declaracao?.textoDeclaracao || "A Prefeitura Municipal de Lajes Pintadas/RN declara que não dispôs de fila de espera para matrícula em creches públicas no âmbito municipal nos exercícios de 2023, 2024, 2025 e 2026 (até a presente data). Todas as vagas demandadas na educação infantil foram 100% atendidas."}”
-                                        </p>
-                                    </div>
-
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs text-blue-100 pt-2">
-                                        <div className="bg-white/5 p-4 rounded-xl border border-white/10">
-                                            <strong className="text-amber-300 block mb-1">Fundamentação Legal:</strong>
-                                            <span>{declaracao?.fundamentoLegal || "Lei nº 9.394/96 (LDB), Lei nº 11.700/08 e Lei de Acesso à Informação nº 12.527/11."}</span>
-                                        </div>
-                                        <div className="bg-white/5 p-4 rounded-xl border border-white/10">
-                                            <strong className="text-amber-300 block mb-1">Autoridade Certificadora:</strong>
-                                            <span>{declaracao?.responsavelNome || "Secretaria Municipal de Educação"} ({declaracao?.responsavelCargo || "Secretário(a) Municipal"})</span>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div className="pt-4 flex flex-wrap gap-4">
-                                    <button
-                                        onClick={() => {
-                                            const payload = [{
-                                                "Documento": "Declaração Oficial de Inexistência de Fila em Creches",
-                                                "Órgão": declaracao?.orgaoResponsavel,
-                                                "Exercícios": "2023, 2024, 2025 e 2026",
-                                                "Situação": "Demanda 100% Atendida - Sem Fila de Espera",
-                                                "Fundamento": declaracao?.fundamentoLegal,
-                                                "Data": new Date().toLocaleDateString("pt-BR")
-                                            }];
-                                            exportToPDF(payload, "declaracao_oficial_fila_creches_lajes_pintadas", "Declaração Oficial de Inexistência de Fila de Espera em Creches - Lajes Pintadas/RN");
-                                        }}
-                                        className="inline-flex items-center gap-2 bg-amber-400 text-slate-950 font-bold px-6 py-3 rounded-xl hover:bg-amber-300 transition-colors shadow-lg shadow-amber-400/20 text-sm cursor-pointer"
-                                    >
-                                        <FaFilePdf className="w-4 h-4 text-slate-950" />
-                                        Baixar Declaração Oficial em PDF
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
+                        <DeclaracaoInexistenciaCard
+                            modulo="fila_creches"
+                            criterioPntp="19.2"
+                            declaracaoInicial={
+                                declaracao
+                                    ? ({
+                                          ...declaracao,
+                                          criterioPntp: declaracao.criterioPntp || "19.2",
+                                          competencia: declaracao.competencia || "Exercício Anual",
+                                          fundamentoLegal: declaracao.fundamentoLegal || null,
+                                          responsavelCargo: declaracao.responsavelCargo || null,
+                                          arquivoAssinadoUrl: declaracao.arquivoAssinadoUrl || null,
+                                          ativa: true,
+                                      } as DeclaracaoPublica)
+                                    : null
+                            }
+                            ocultarSeVazio={true}
+                        />
 
                         {/* Card explicativo sobre a garantia de vagas */}
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -372,33 +324,37 @@ export default function FilaCrechesPage() {
                             />
 
                             {loading ? (
-                                <div className="py-16 text-center text-gray-500 flex flex-col items-center justify-center gap-3">
-                                    <FaSpinner className="animate-spin text-3xl text-[#1254A3]" />
-                                    <span>Consultando base oficial de matrículas...</span>
-                                </div>
+                                <EstadoConsulta tipo="carregando" mensagem="Consultando base oficial de matrículas..." />
+                            ) : erro ? (
+                                <EstadoConsulta
+                                    tipo="erro"
+                                    mensagem="Não foi possível carregar os dados da fila de creches."
+                                    onTentarNovamente={() => void fetchData()}
+                                />
                             ) : itensFiltrados.length === 0 ? (
-                                <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-8 text-center space-y-4">
-                                    <div className="w-16 h-16 bg-emerald-100 text-emerald-700 rounded-full flex items-center justify-center mx-auto text-2xl font-bold">
-                                        <FaCheckCircle />
+                                busca.trim() !== "" || fila.length > 0 ? (
+                                    <EstadoConsulta
+                                        tipo="vazio-filtros"
+                                        onLimparFiltros={() => {
+                                            setBusca("");
+                                            setAno("2026");
+                                        }}
+                                    />
+                                ) : (
+                                    <div className="space-y-4">
+                                        <DeclaracaoInexistenciaCard
+                                            modulo="fila_creches"
+                                            criterioPntp="19.2"
+                                            exercicio={ano}
+                                            ocultarSeVazio={true}
+                                        />
+                                        <EstadoConsulta
+                                            tipo="vazio-periodo"
+                                            mensagem={`Nenhuma solicitação em fila de espera para o exercício de ${ano}.`}
+                                            descricao="A demanda registrada foi integralmente absorvida pelas creches e escolas municipais."
+                                        />
                                     </div>
-                                    <div className="max-w-xl mx-auto space-y-2">
-                                        <h3 className="text-lg font-bold text-emerald-900">
-                                            Nenhuma Criança Aguardando em Fila de Espera no Exercício de {ano}
-                                        </h3>
-                                        <p className="text-sm text-emerald-800 leading-relaxed">
-                                            A rede municipal de educação de Lajes Pintadas/RN atendeu a 100% das solicitações registradas para o ano de {ano}. Todas as matrículas foram efetivadas diretamente nas creches e escolas municipais sem formação de lista de espera.
-                                        </p>
-                                    </div>
-                                    <div className="pt-2">
-                                        <button
-                                            onClick={() => setAbaAtiva("unidades")}
-                                            className="inline-flex items-center gap-2 text-xs font-bold text-emerald-900 bg-white border border-emerald-300 px-4 py-2 rounded-xl hover:bg-emerald-100 transition-colors"
-                                        >
-                                            <FaSchool />
-                                            Ver Unidades com Vagas Disponíveis
-                                        </button>
-                                    </div>
-                                </div>
+                                )
                             ) : (
                                 <div className="overflow-x-auto">
                                     <table className="w-full text-left text-sm">
@@ -492,7 +448,16 @@ export default function FilaCrechesPage() {
                         </div>
                     </div>
                 )}
-            </div>
+                <SobreOsDados
+                    fonte="Secretaria Municipal de Educação"
+                    criterio="19.2"
+                    ultimaAtualizacao={
+                        declaracao?.dataConferencia
+                            ? new Date(declaracao.dataConferencia).toLocaleDateString("pt-BR")
+                            : null
+                    }
+                />
+            </main>
         </div>
     );
 }

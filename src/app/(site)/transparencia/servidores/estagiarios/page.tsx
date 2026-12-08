@@ -4,7 +4,9 @@ import { FaSpinner, FaBuilding, FaCheckCircle, FaWallet, FaUserGraduate } from "
 import { exportToCSV, exportToJSON, exportToPDF, exportToXLSX } from "@/lib/exportUtils";
 import TransparencyFilters from "@/components/transparencia/TransparencyFilters";
 import PageHeader from "@/components/PageHeader";
-import BannerPNTP from "@/components/transparencia/BannerPNTP";
+import SobreOsDados from "@/components/transparencia/SobreOsDados";
+import DeclaracaoInexistenciaCard from "@/components/transparencia/DeclaracaoInexistenciaCard";
+import EstadoConsulta from "@/components/transparencia/EstadoConsulta";
 
 type Servidor = {
     id: string;
@@ -31,6 +33,7 @@ function fmt(v: number) {
 export default function EstagiariosPage() {
     const [servidores, setServidores] = useState<Servidor[]>([]);
     const [loading, setLoading] = useState(true);
+    const [erro, setErro] = useState(false);
     const [ano, setAno] = useState(new Date().getFullYear().toString());
     const [mes, setMes] = useState((new Date().getMonth() + 1).toString());
     const [busca, setBusca] = useState("");
@@ -42,6 +45,7 @@ export default function EstagiariosPage() {
 
     const fetchServidores = async () => {
         setLoading(true);
+        setErro(false);
         try {
             const query = new URLSearchParams({
                 ano,
@@ -49,11 +53,13 @@ export default function EstagiariosPage() {
                 vinculo: "estagiario", // fixo para estagiarios
                 secretaria: secretariaFiltro
             });
-            const res = await fetch(`/api/servidores?${query.toString()}`);
+            const res = await fetch(`/api/servidores?${query.toString()}`, { cache: "no-store" });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const data = await res.json();
             setServidores(data.items || []);
         } catch (error) {
             console.error("Erro ao carregar estagiarios:", error);
+            setErro(true);
         } finally {
             setLoading(false);
         }
@@ -138,6 +144,16 @@ export default function EstagiariosPage() {
                     </div>
                 </TransparencyFilters>
 
+                <div className="mb-8">
+                    <DeclaracaoInexistenciaCard
+                        modulo="estagiarios"
+                        criterioPntp="6.5"
+                        exercicio={ano}
+                        buscaAtiva={Boolean(busca.trim() || secretariaFiltro)}
+                        ocultarSeVazio={true}
+                    />
+                </div>
+
                 {/* Cards de TOTAIS ESTILIZADOS */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-10">
                     <div className="bg-white rounded-2xl shadow-sm p-6 border border-gray-100 border-l-4 border-l-pink-500 hover:shadow-xl hover:shadow-pink-500/5 transition-all group">
@@ -196,10 +212,31 @@ export default function EstagiariosPage() {
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-gray-50">
-                                {filtrados.length === 0 && !loading ? (
+                                {loading ? (
                                     <tr>
-                                        <td colSpan={4} className="px-6 py-20 text-center text-gray-400 font-bold uppercase text-[10px] tracking-widest italic">
-                                            Nenhum estagiário localizado para o período.
+                                        <td colSpan={4} className="p-6">
+                                            <EstadoConsulta tipo="carregando" mensagem="Consultando dados de estagiários..." className="border-0" />
+                                        </td>
+                                    </tr>
+                                ) : erro ? (
+                                    <tr>
+                                        <td colSpan={4} className="p-6">
+                                            <EstadoConsulta
+                                                tipo="erro"
+                                                mensagem="Não foi possível carregar os estagiários."
+                                                onTentarNovamente={() => void fetchServidores()}
+                                                className="border-0"
+                                            />
+                                        </td>
+                                    </tr>
+                                ) : filtrados.length === 0 ? (
+                                    <tr>
+                                        <td colSpan={4} className="p-6">
+                                            <EstadoConsulta
+                                                tipo={busca.trim() !== "" || secretariaFiltro !== "" ? "vazio-filtros" : "vazio-periodo"}
+                                                onLimparFiltros={handleClearFilters}
+                                                className="border-0"
+                                            />
                                         </td>
                                     </tr>
                                 ) : (
@@ -241,8 +278,11 @@ export default function EstagiariosPage() {
                     </div>
                 </div>
 
-                <div className="mt-20">
-                    <BannerPNTP />
+                <div className="mt-12">
+                    <SobreOsDados
+                        fonte="Secretaria Municipal de Administração e Recursos Humanos"
+                        criterio="6.5"
+                    />
                 </div>
             </div>
         </div>

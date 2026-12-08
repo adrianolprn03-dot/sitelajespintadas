@@ -10,6 +10,8 @@ import {
 } from "react-icons/fa";
 import { FaPlane, FaBuildingColumns, FaCheck } from "react-icons/fa6";
 import { HISTORICO_DIARIAS, HistoricoTabelaDiaria } from "@/lib/diarias-historico";
+import DeclaracaoInexistenciaCard, { type DeclaracaoPublica } from "@/components/transparencia/DeclaracaoInexistenciaCard";
+import SobreOsDados from "@/components/transparencia/SobreOsDados";
 import { exportToCSV, exportToJSON, exportToPDF, exportToXLSX } from "@/lib/exportUtils";
 import { MUNICIPIO } from "@/config/municipio";
 
@@ -157,49 +159,43 @@ export default function TabelaDiariasPage() {
                     </div>
                 </div>
 
-                {/* 3. DECLARAÇÃO OFICIAL DE NÃO REGULAMENTAÇÃO PARA O EXTERIOR */}
-                <div className="bg-gradient-to-r from-amber-50 to-orange-50 border-2 border-amber-300 rounded-2xl p-6 shadow-sm">
-                    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                        <div className="flex items-start gap-4">
-                            <div className="w-12 h-12 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-sm mt-0.5">
-                                <FaStamp size={22} />
-                            </div>
-                            <div className="space-y-1.5">
-                                <div className="flex flex-wrap items-center gap-2">
-                                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-200 text-amber-900 font-bold">
-                                        Declaração Formal de Não Ocorrência & Inexistência de Norma
-                                    </span>
-                                    <span className="text-xs font-bold text-amber-800">
-                                        Protocolo: {registroAtual.declaracaoNaoRegulamentacao.protocolo}
-                                    </span>
-                                </div>
-                                <h4 className="text-base font-black text-[#12304A]">
-                                    {registroAtual.declaracaoNaoRegulamentacao.titulo}
-                                </h4>
-                                <p className="text-xs text-amber-900 leading-relaxed font-medium">
-                                    {registroAtual.declaracaoNaoRegulamentacao.texto}
-                                </p>
-                                <p className="text-xs text-amber-950 font-bold leading-relaxed pt-1">
-                                    {registroAtual.declaracaoNaoRegulamentacao.declaracaoNaoOcorrencia}
-                                </p>
-                                <div className="text-[11px] text-[#5B738B] pt-2 flex flex-wrap items-center gap-3">
-                                    <span><strong>Órgão Emissor:</strong> {registroAtual.declaracaoNaoRegulamentacao.orgaoEmissor}</span>
-                                    <span>·</span>
-                                    <span><strong>Responsável:</strong> {registroAtual.declaracaoNaoRegulamentacao.responsavel} ({registroAtual.declaracaoNaoRegulamentacao.cargoResponsavel})</span>
-                                    <span>·</span>
-                                    <span><strong>Data de Emissão:</strong> {registroAtual.declaracaoNaoRegulamentacao.dataEmissao}</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div className="shrink-0 flex lg:flex-col gap-2">
-                            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-black border border-emerald-200 self-start">
-                                <FaCheckCircle size={13} className="text-emerald-600" />
-                                {registroAtual.declaracaoNaoRegulamentacao.status}
-                            </span>
-                        </div>
-                    </div>
-                </div>
+                {/* 3. DECLARAÇÃO OFICIAL DE NÃO REGULAMENTAÇÃO PARA O EXTERIOR (IMEDIATAMENTE APÓS FILTROS) */}
+                {(() => {
+                    const d = registroAtual.declaracaoNaoRegulamentacao;
+                    const parts = String(d.dataEmissao || "").split("/");
+                    const isoDate =
+                        parts.length === 3
+                            ? new Date(`${parts[2]}-${parts[1]}-${parts[0]}T12:00:00Z`).toISOString()
+                            : new Date().toISOString();
+                    const declaracaoObj: DeclaracaoPublica = {
+                        id: d.protocolo,
+                        modulo: "diarias_internacionais",
+                        criterioPntp: "7.2",
+                        orgaoResponsavel: d.orgaoEmissor,
+                        exercicio: registroAtual.ano,
+                        competencia: "Exercício Anual",
+                        tipoSituacao: "nao_ocorrencia_declarada",
+                        textoDeclaracao: `${d.texto} ${d.declaracaoNaoOcorrencia}`,
+                        fundamentoLegal: d.fundamentoLegal,
+                        responsavelNome: d.responsavel,
+                        responsavelCargo: d.cargoResponsavel,
+                        arquivoAssinadoUrl: null,
+                        dataEmissao: isoDate,
+                        dataConferencia: isoDate,
+                        ativa: true,
+                    };
+                    return (
+                        <DeclaracaoInexistenciaCard
+                            modulo="diarias_internacionais"
+                            criterioPntp="7.2"
+                            exercicio={registroAtual.ano}
+                            declaracaoInicial={declaracaoObj}
+                            titulo={d.titulo}
+                            escopo="Diárias Internacionais"
+                            ocultarSeVazio={true}
+                        />
+                    );
+                })()}
 
                 {/* 4. BARRA DE FERRAMENTAS E EXPORTAÇÃO */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -310,6 +306,11 @@ export default function TabelaDiariasPage() {
                     </div>
                 </div>
 
+                <SobreOsDados
+                    fonte="Secretaria Municipal de Administração e Finanças — Controladoria Geral do Município"
+                    criterio="7.2"
+                    ultimaAtualizacao={registroAtual.dataPublicacaoNorma}
+                />
             </main>
         </div>
     );

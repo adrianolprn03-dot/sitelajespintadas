@@ -8,6 +8,8 @@ import {
 } from "react-icons/fa";
 import { FaBuildingColumns } from "react-icons/fa6";
 import { motion, AnimatePresence } from "framer-motion";
+import DeclaracaoInexistenciaCard, { type DeclaracaoPublica } from "@/components/transparencia/DeclaracaoInexistenciaCard";
+import EstadoConsulta from "@/components/transparencia/EstadoConsulta";
 import {
     ResponsiveContainer,
     BarChart,
@@ -50,7 +52,13 @@ type Emenda = {
 const fmt = (v: number | null) =>
     new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(v || 0);
 
-export default function EmendasClientPage({ initialData }: { initialData: Emenda[] }) {
+export default function EmendasClientPage({
+    initialData,
+    declaracaoInicial = null,
+}: {
+    initialData: Emenda[];
+    declaracaoInicial?: DeclaracaoPublica | null;
+}) {
     const [busca, setBusca] = useState("");
     const [filtroAno, setFiltroAno] = useState("");
     const [filtroEsfera, setFiltroEsfera] = useState("");
@@ -512,6 +520,25 @@ export default function EmendasClientPage({ initialData }: { initialData: Emenda
                     </AnimatePresence>
                 </div>
 
+                {/* Declaração Oficial (imediatamente após os filtros, oculta durante busca textual/filtros específicos) */}
+                <div className="px-6 sm:px-8 pt-6">
+                    <DeclaracaoInexistenciaCard
+                        modulo="emendas_parlamentares"
+                        criterioPntp="17.1"
+                        exercicio={filtroAno || undefined}
+                        declaracaoInicial={!filtroAno ? declaracaoInicial : null}
+                        buscaAtiva={Boolean(
+                            busca.trim() ||
+                                filtroAutor ||
+                                filtroEsfera ||
+                                filtroTipo ||
+                                filtroFuncao ||
+                                filtroSituacao
+                        )}
+                        ocultarSeVazio={true}
+                    />
+                </div>
+
                 {/* Alternância: Gráficos nos Resultados vs Tabela */}
                 {visualizacao === "grafico" ? (
                     <div className="p-6 sm:p-8 space-y-8 bg-[#F5F7FA]/50 animate-in fade-in duration-300">
@@ -686,8 +713,12 @@ export default function EmendasClientPage({ initialData }: { initialData: Emenda
                             >
                                 {filtered.length === 0 ? (
                                     <tr>
-                                        <td colSpan={7} className="px-6 py-16 text-center text-slate-400">
-                                            Nenhuma emenda parlamentar encontrada para os filtros selecionados.
+                                        <td colSpan={7} className="p-6">
+                                            <EstadoConsulta
+                                                tipo={busca.trim() !== "" || hasFilters ? "vazio-filtros" : "vazio-periodo"}
+                                                onLimparFiltros={hasFilters || busca.trim() !== "" ? clearFilters : undefined}
+                                                className="border-0"
+                                            />
                                         </td>
                                     </tr>
                                 ) : (

@@ -3,6 +3,8 @@ import { useState, useMemo } from "react";
 import { FaSearch, FaFilter, FaTimes, FaExternalLinkAlt, FaChevronRight } from "react-icons/fa";
 import { motion, AnimatePresence } from "framer-motion";
 import ExportButtons from "@/components/transparencia/ExportButtons";
+import DeclaracaoInexistenciaCard, { type DeclaracaoPublica } from "@/components/transparencia/DeclaracaoInexistenciaCard";
+import EstadoConsulta from "@/components/transparencia/EstadoConsulta";
 
 type Emenda = {
     id: string;
@@ -25,7 +27,13 @@ type Emenda = {
 const fmt = (v: number | null) =>
     new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(v || 0);
 
-export default function EmendaPixClientPage({ initialData }: { initialData: Emenda[] }) {
+export default function EmendaPixClientPage({
+    initialData,
+    declaracaoInicial = null,
+}: {
+    initialData: Emenda[];
+    declaracaoInicial?: DeclaracaoPublica | null;
+}) {
     const [busca, setBusca] = useState("");
     const [filtroAno, setFiltroAno] = useState("");
     const [filtroAutor, setFiltroAutor] = useState("");
@@ -185,6 +193,26 @@ export default function EmendaPixClientPage({ initialData }: { initialData: Emen
                     </AnimatePresence>
                 </div>
 
+                {/* Declaração Oficial imediatamente após os filtros, oculta durante busca textual */}
+                <div className="px-6 sm:px-10 pt-6">
+                    <DeclaracaoInexistenciaCard
+                        modulo="emendas_pix"
+                        criterioPntp="17.2"
+                        exercicio={filtroAno || undefined}
+                        declaracaoInicial={!filtroAno ? declaracaoInicial : null}
+                        buscaAtiva={Boolean(busca.trim() || filtroAutor)}
+                        ocultarSeVazio={true}
+                    />
+                </div>
+
+                {filtered.length === 0 && (busca.trim() !== "" || filtroAno !== "" || filtroAutor !== "") ? (
+                    <div className="p-6 sm:p-10">
+                        <EstadoConsulta
+                            tipo="vazio-filtros"
+                            onLimparFiltros={clearFilters}
+                        />
+                    </div>
+                ) : (
                 <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse">
                         <thead>
@@ -218,6 +246,7 @@ export default function EmendaPixClientPage({ initialData }: { initialData: Emen
                         </tbody>
                     </table>
                 </div>
+                )}
 
                 {filtered.length > 0 && (
                     <div className="px-10 py-8 bg-gray-50/50 border-t border-gray-100 flex flex-col md:flex-row md:items-center justify-between gap-6">

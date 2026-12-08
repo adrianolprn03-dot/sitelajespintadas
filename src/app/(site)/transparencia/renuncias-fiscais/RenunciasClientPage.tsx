@@ -10,6 +10,7 @@ import { motion } from "framer-motion";
 import PageHeader from "@/components/PageHeader";
 import BannerPNTP from "@/components/transparencia/BannerPNTP";
 import DeclaracaoInexistenciaCard from "@/components/transparencia/DeclaracaoInexistenciaCard";
+import EstadoConsulta from "@/components/transparencia/EstadoConsulta";
 import Link from "next/link";
 import ExportButtons from "@/components/transparencia/ExportButtons";
 
@@ -82,14 +83,6 @@ export default function RenunciasClientPage({ initialData }: { initialData: Renu
                 variants={containerVariants}
                 className="site-container py-12 -mt-12 relative z-30"
             >
-                <div className="mb-8">
-                    <DeclaracaoInexistenciaCard
-                        modulo="renuncia_receita"
-                        criterioPntp="16.1"
-                        ocultarSeVazio={true}
-                    />
-                </div>
-
                 {/* Intro & Info Banner */}
                 <motion.div variants={itemVariants} className="bg-white/60 backdrop-blur-xl border border-orange-100 rounded-[2.5rem] p-8 mb-12 shadow-2xl shadow-orange-500/5 relative overflow-hidden group">
                     <div className="relative z-10 flex flex-col md:flex-row gap-8 items-start">
@@ -116,7 +109,7 @@ export default function RenunciasClientPage({ initialData }: { initialData: Renu
                 </motion.div>
 
                 {/* Filtros e Busca */}
-                <motion.div variants={itemVariants} className="bg-white p-6 rounded-[2rem] border border-gray-100 shadow-sm mb-12 flex flex-col md:flex-row justify-between items-center gap-6">
+                <motion.div variants={itemVariants} className="bg-white p-6 rounded-[2rem] border border-gray-100 shadow-sm mb-8 flex flex-col md:flex-row justify-between items-center gap-6">
                     <div className="relative w-full md:w-96 group">
                         <FaSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-orange-500 transition-colors" />
                         <input
@@ -129,6 +122,15 @@ export default function RenunciasClientPage({ initialData }: { initialData: Renu
                     </div>
                     <ExportButtons data={filteredItems} filename="renuncias_fiscais_lajes" />
                 </motion.div>
+
+                <div className="mb-8">
+                    <DeclaracaoInexistenciaCard
+                        modulo="renuncia_receita"
+                        criterioPntp="16.1"
+                        buscaAtiva={Boolean(search.trim())}
+                        ocultarSeVazio={true}
+                    />
+                </div>
 
                 {/* Grid de Resumo */}
                 <motion.div variants={itemVariants} className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
@@ -148,9 +150,10 @@ export default function RenunciasClientPage({ initialData }: { initialData: Renu
 
                 {/* Listagem */}
                 {filteredItems.length === 0 ? (
-                    <div className="text-center py-20 bg-white rounded-[3rem] border border-dashed border-gray-200">
-                        <p className="text-gray-400 font-bold italic">Nenhuma renúncia localizada para sua busca.</p>
-                    </div>
+                    <EstadoConsulta
+                        tipo={search.trim() ? "vazio-filtros" : "vazio-periodo"}
+                        onLimparFiltros={search.trim() ? () => setSearch("") : undefined}
+                    />
                 ) : (
                     <div className="space-y-12 mb-16">
                         {categoriasAgrupadas.map((cat, ci) => (

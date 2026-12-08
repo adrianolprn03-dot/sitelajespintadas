@@ -2,6 +2,7 @@ import PageHeader from "@/components/PageHeader";
 import DeclaracaoInexistenciaCard, {
     type DeclaracaoPublica,
 } from "@/components/transparencia/DeclaracaoInexistenciaCard";
+import SobreOsDados from "@/components/transparencia/SobreOsDados";
 import { prisma } from "@/lib/prisma";
 import { resolverFiltroModuloDeclaracao } from "@/lib/declaracoes-catalogo";
 import { Scale, Info, AlertCircle, ExternalLink } from "lucide-react";
@@ -59,8 +60,7 @@ export default async function DividaAtivaPage() {
                     modulo="divida_ativa"
                     criterioPntp="3.2"
                     declaracaoInicial={declaracaoInicial}
-                    tituloFallback="Inexistência de Inscritos em Dívida Ativa"
-                    textoFallback="O Município de Lajes Pintadas/RN informa que, após consulta aos registros tributários, contábeis e administrativos, não foram identificadas pessoas físicas ou jurídicas com débitos inscritos em dívida ativa municipal, tributária ou não tributária, nos exercícios de 2024, 2025 e 2026, até a presente data. Caso ocorram futuras inscrições, as informações serão publicadas nesta página conforme as diretrizes do PNTP 2026."
+                    ocultarSeVazio={true}
                 />
 
                 <div className="bg-white rounded-[2rem] p-12 shadow-xl border border-slate-100 relative overflow-hidden">
@@ -116,26 +116,15 @@ export default async function DividaAtivaPage() {
                     </div>
                 </div>
 
-                <div className="mt-12 grid grid-cols-1 md:grid-cols-2 gap-8">
-                    <div className="bg-white p-8 rounded-3xl border border-slate-100 shadow-sm flex items-center gap-6">
-                        <div className="w-14 h-14 bg-blue-50 rounded-2xl flex items-center justify-center text-blue-600">
-                            <Scale size={28} />
-                        </div>
-                        <div>
-                            <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Base Legal</p>
-                            <p className="text-sm font-bold text-slate-700 uppercase tracking-tight">Lei de Responsabilidade Fiscal</p>
-                        </div>
-                    </div>
-                    <div className="bg-white p-8 rounded-3xl border border-slate-100 shadow-sm flex items-center gap-6">
-                        <div className="w-14 h-14 bg-emerald-50 rounded-2xl flex items-center justify-center text-emerald-600">
-                            <AlertCircle size={28} />
-                        </div>
-                        <div>
-                            <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">PNTP 2026</p>
-                            <p className="text-sm font-bold text-slate-700 uppercase tracking-tight">Conformidade com Item de Transparência (Critério PNTP)</p>
-                        </div>
-                    </div>
-                </div>
+                <SobreOsDados
+                    fonte="Secretaria Municipal de Finanças e Tributação"
+                    criterio="3.2"
+                    ultimaAtualizacao={
+                        declaracaoInicial?.dataConferencia
+                            ? new Date(declaracaoInicial.dataConferencia).toLocaleDateString("pt-BR")
+                            : null
+                    }
+                />
             </div>
         </div>
     );

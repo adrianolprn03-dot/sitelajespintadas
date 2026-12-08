@@ -1,8 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import EmendaPixClientPage from "./EmendaPixClientPage";
-import DeclaracaoInexistenciaCard, {
-  type DeclaracaoPublica,
-} from "@/components/transparencia/DeclaracaoInexistenciaCard";
+import { type DeclaracaoPublica } from "@/components/transparencia/DeclaracaoInexistenciaCard";
+import SobreOsDados from "@/components/transparencia/SobreOsDados";
 import { resolverFiltroModuloDeclaracao } from "@/lib/declaracoes-catalogo";
 
 export const dynamic = "force-dynamic";
@@ -81,22 +80,11 @@ export default async function EmendaPixPage() {
           </p>
         </header>
 
-        <div className="mb-8">
-          <DeclaracaoInexistenciaCard
-            modulo="emendas_pix"
-            criterioPntp="17.2"
-            declaracaoInicial={declaracaoInicial}
-            ocultarSeVazio={initialData.length > 0 && !declaracaoInicial}
-            textoFallback={
-              initialData.length === 0
-                ? "A Prefeitura Municipal de Lajes Pintadas/RN (CNPJ 08.159.394/0001-37) declara formalmente, em observância ao Critério 17.2 do PNTP 2026 e à ADPF 854/STF, que não recebeu Transferências Especiais (Emendas PIX) registradas no período consultado."
-                : undefined
-            }
-          />
-        </div>
+        <EmendaPixClientPage
+          initialData={initialData}
+          declaracaoInicial={declaracaoInicial}
+        />
 
-        <EmendaPixClientPage initialData={initialData} />
-        
         {/* Nota Explicativa */}
         <div className="mt-12 p-8 bg-blue-50/50 rounded-[2rem] border border-blue-100 flex gap-6">
           <div className="w-12 h-12 bg-white rounded-2xl flex items-center justify-center shrink-0 shadow-sm">
@@ -109,6 +97,16 @@ export default async function EmendaPixPage() {
             </p>
           </div>
         </div>
+
+        <SobreOsDados
+          fonte="TransfereGov / Controladoria Geral do Município"
+          criterio="17.2"
+          ultimaAtualizacao={
+            declaracaoInicial?.dataConferencia
+              ? new Date(declaracaoInicial.dataConferencia).toLocaleDateString("pt-BR")
+              : null
+          }
+        />
       </div>
     </main>
   );

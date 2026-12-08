@@ -2,7 +2,9 @@
 import { useState, useEffect } from "react";
 import { FaHandHoldingDollar, FaCircleInfo, FaFileInvoiceDollar, FaCalendarDays, FaScaleBalanced, FaFilePdf } from "react-icons/fa6";
 import { FaSearch, FaSpinner, FaFilter } from "react-icons/fa";
-import DeclaracaoInexistenciaCard from "@/components/transparencia/DeclaracaoInexistenciaCard";
+import DeclaracaoInexistenciaCard, { type DeclaracaoStatus } from "@/components/transparencia/DeclaracaoInexistenciaCard";
+import EstadoConsulta from "@/components/transparencia/EstadoConsulta";
+import SobreOsDados from "@/components/transparencia/SobreOsDados";
 
 type EmendaPix = {
     id: string;
@@ -34,25 +36,41 @@ type EmendaPix = {
 export default function PublicEmendasPixPage() {
     const [items, setItems] = useState<EmendaPix[]>([]);
     const [loading, setLoading] = useState(true);
+    const [erro, setErro] = useState(false);
     const [search, setSearch] = useState("");
     const [selectedAno, setSelectedAno] = useState<string>("");
+    const [declaracaoStatus, setDeclaracaoStatus] = useState<DeclaracaoStatus>({
+        loading: true,
+        error: false,
+        hasDeclaracao: false,
+        declaracao: null,
+    });
+
+    const fetchData = async () => {
+        setLoading(true);
+        setErro(false);
+        try {
+            const url = selectedAno ? `/api/emendas-pix?ano=${selectedAno}` : "/api/emendas-pix";
+            const res = await fetch(url, { cache: "no-store" });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+            setItems(data || []);
+        } catch {
+            console.error("Erro ao carregar dados");
+            setErro(true);
+        } finally {
+            setLoading(false);
+        }
+    };
 
     useEffect(() => {
-        const fetchData = async () => {
-            setLoading(true);
-            try {
-                const url = selectedAno ? `/api/emendas-pix?ano=${selectedAno}` : "/api/emendas-pix";
-                const res = await fetch(url);
-                const data = await res.json();
-                setItems(data || []);
-            } catch {
-                console.error("Erro ao carregar dados");
-            } finally {
-                setLoading(false);
-            }
-        };
-        fetchData();
+        void fetchData();
     }, [selectedAno]);
+
+    const handleClearFilters = () => {
+        setSearch("");
+        setSelectedAno("");
+    };
 
     const anos = Array.from(new Set(items.map(i => i.ano))).sort((a, b) => b - a);
 
@@ -135,15 +153,31 @@ export default function PublicEmendasPixPage() {
                 </div>
             </div>
 
-            {/* Results Table or Declaração Oficial */}
-            {!loading && filtered.length === 0 && !search ? (
-                <DeclaracaoInexistenciaCard
-                    modulo="emendas_pix"
-                    criterioPntp="17.2"
-                    exercicio={selectedAno || undefined}
-                    tituloFallback="Inexistência de Transferências Especiais (Emendas PIX) no Período"
-                    textoFallback={`A Prefeitura Municipal de Lajes Pintadas/RN declara formalmente, em cumprimento ao Critério 17.2 do PNTP 2026 e às determinações da ADPF 854/STF, que não recebeu nem executou Transferências Especiais (Emendas PIX) para ${selectedAno ? `o exercício de ${selectedAno}` : "o período consultado"}.`}
+            {/* Declaração Oficial e Resultados imediatamente após os filtros */}
+            <DeclaracaoInexistenciaCard
+                modulo="emendas_pix"
+                criterioPntp="17.2"
+                exercicio={selectedAno || undefined}
+                buscaAtiva={Boolean(search.trim())}
+                ocultarSeVazio={true}
+                onStatusChange={setDeclaracaoStatus}
+            />
+
+            {loading ? (
+                <EstadoConsulta tipo="carregando" mensagem="Consultando transferências especiais (Emendas PIX)..." />
+            ) : erro ? (
+                <EstadoConsulta
+                    tipo="erro"
+                    mensagem="Não foi possível carregar as Emendas PIX."
+                    onTentarNovamente={() => void fetchData()}
                 />
+            ) : filtered.length === 0 ? (
+                search.trim() !== "" || selectedAno !== "" || (!declaracaoStatus.loading && !declaracaoStatus.hasDeclaracao) ? (
+                    <EstadoConsulta
+                        tipo={search.trim() !== "" || selectedAno !== "" ? "vazio-filtros" : "vazio-periodo"}
+                        onLimparFiltros={search.trim() !== "" || selectedAno !== "" ? handleClearFilters : undefined}
+                    />
+                ) : null
             ) : (
             <div className="bg-white rounded-[2.5rem] shadow-xl border border-gray-100 overflow-hidden">
                 <div className="overflow-x-auto">
@@ -282,6 +316,16 @@ export default function PublicEmendasPixPage() {
                     </p>
                 </div>
             </div>
+
+            <SobreOsDados
+                fonte="TransfereGov / Secretaria Municipal de Finanças"
+                criterio="17.2"
+                ultimaAtualizacao={
+                    declaracaoStatus.declaracao?.dataConferencia
+                        ? new Date(declaracaoStatus.declaracao.dataConferencia).toLocaleDateString("pt-BR")
+                        : null
+                }
+            />
         </div>
     );
 }

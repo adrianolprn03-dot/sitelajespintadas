@@ -17,6 +17,7 @@ import {
     FaUserTie,
 } from "react-icons/fa";
 import TransparencyFilters from "@/components/transparencia/TransparencyFilters";
+import DeclaracaoInexistenciaCard, { type DeclaracaoPublica } from "@/components/transparencia/DeclaracaoInexistenciaCard";
 import { exportToCSV, exportToJSON, exportToPDF, exportToXLSX } from "@/lib/exportUtils";
 import { CriterioPrioridadeCreche } from "@/lib/educacao";
 import { normalizeText, UnidadeComDetalhes } from "@/lib/unidades";
@@ -96,73 +97,6 @@ export default function UnidadesEscolaresCatalog({
 
     return (
         <div className="space-y-8">
-            {/* Declaração Oficial em Tempo Real (PNTP 19.2) */}
-            <div className="bg-gradient-to-br from-emerald-50 to-teal-50 border border-emerald-200 rounded-3xl p-6 md:p-8 shadow-sm space-y-4">
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                    <div className="flex items-start gap-4">
-                        <div className="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
-                            <FaBabyCarriage size={22} />
-                        </div>
-                        <div className="space-y-1">
-                            <div className="flex flex-wrap items-center gap-2">
-                                <span className="px-3 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-black uppercase tracking-wider">
-                                    PNTP 2026 • Critério 19.2
-                                </span>
-                                {declaracao && (
-                                    <span className="text-xs font-bold text-emerald-900">
-                                        Exercício {declaracao.exercicio} • Atualizado em {declaracao.dataAtualizacao}
-                                    </span>
-                                )}
-                            </div>
-                            <h2 className="text-xl font-black text-emerald-950">
-                                {filaAguardando === 0
-                                    ? "Vagas e Fila de Espera em Creches Públicas: Demanda 100% Atendida"
-                                    : `Fila de Espera em Creches Públicas (${filaAguardando} inscrição(ões) aguardando)`}
-                            </h2>
-                        </div>
-                    </div>
-
-                    <div className="flex flex-wrap gap-2 shrink-0">
-                        <Link
-                            href="/transparencia/fila-creches"
-                            className="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold flex items-center gap-2 transition"
-                        >
-                            Ver Declaração, Critérios e Protocolos <FaArrowRight size={10} />
-                        </Link>
-                        {declaracao?.arquivoAssinadoUrl && (
-                            <a
-                                href={declaracao.arquivoAssinadoUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="px-4 py-2.5 rounded-xl bg-white border border-emerald-300 text-emerald-900 hover:bg-emerald-100 text-xs font-bold flex items-center gap-2 transition"
-                            >
-                                <FaDownload /> Termo Assinado
-                            </a>
-                        )}
-                    </div>
-                </div>
-
-                <p className="text-sm text-emerald-950 bg-white/80 rounded-2xl p-4 border border-emerald-200/70 leading-relaxed italic">
-                    “
-                    {declaracao?.textoDeclaracao ||
-                        "A Secretaria Municipal de Educação declara o acompanhamento contínuo das matrículas nas creches e pré-escolas da rede pública municipal."}
-                    ”
-                </p>
-
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-emerald-900">
-                    <span>
-                        <FaListOl className="inline mr-1" />{" "}
-                        <strong>{criterios.length} Critérios Legais de Priorização</strong> definidos para eventual sobreposição de demanda.
-                    </span>
-                    <Link
-                        href="/transparencia/plano-educacao"
-                        className="font-bold underline hover:text-emerald-700 inline-flex items-center gap-1"
-                    >
-                        <FaBookOpen size={11} /> Consultar PME e Relatório de Resultados (19.1)
-                    </Link>
-                </div>
-            </div>
-
             {/* Filtros e Exportação */}
             <TransparencyFilters
                 hideYearFilter
@@ -200,6 +134,44 @@ export default function UnidadesEscolaresCatalog({
                     ))}
                 </div>
             </TransparencyFilters>
+
+            {/* Declaração Oficial (PNTP 19.2) posicionada imediatamente após os filtros, mantendo todas as unidades visíveis */}
+            {!busca.trim() && declaracao && (
+                <DeclaracaoInexistenciaCard
+                    modulo="fila_creches"
+                    criterioPntp="19.2"
+                    exercicio={declaracao.exercicio}
+                    escopo="Lista de Espera em Creches Públicas"
+                    ocultarSeVazio={true}
+                    declaracaoInicial={{
+                        id: "creches-unidades-19-2",
+                        modulo: "fila_creches",
+                        criterioPntp: "19.2",
+                        orgaoResponsavel: declaracao.orgaoResponsavel || "Secretaria Municipal de Educação",
+                        exercicio: declaracao.exercicio,
+                        competencia: "Exercício Anual",
+                        tipoSituacao: "nao_ocorrencia_declarada",
+                        textoDeclaracao: declaracao.textoDeclaracao,
+                        fundamentoLegal: "Art. 208, IV da CF/88, ECA (Lei 8.069/90) e Cartilha PNTP 2026 - Item 19.2",
+                        responsavelNome: declaracao.orgaoResponsavel || "Secretaria Municipal de Educação",
+                        responsavelCargo: null,
+                        arquivoAssinadoUrl: declaracao.arquivoAssinadoUrl || null,
+                        dataEmissao: (() => {
+                            const parts = String(declaracao.dataAtualizacao || "").split("/");
+                            return parts.length === 3
+                                ? new Date(`${parts[2]}-${parts[1]}-${parts[0]}T12:00:00Z`).toISOString()
+                                : new Date().toISOString();
+                        })(),
+                        dataConferencia: (() => {
+                            const parts = String(declaracao.dataAtualizacao || "").split("/");
+                            return parts.length === 3
+                                ? new Date(`${parts[2]}-${parts[1]}-${parts[0]}T12:00:00Z`).toISOString()
+                                : new Date().toISOString();
+                        })(),
+                        ativa: true,
+                    } as DeclaracaoPublica}
+                />
+            )}
 
             {/* Grid de Unidades Escolares */}
             {filtradas.length === 0 ? (

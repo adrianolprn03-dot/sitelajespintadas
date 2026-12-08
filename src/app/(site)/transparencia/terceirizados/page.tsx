@@ -5,7 +5,9 @@ import { Info, FileText, GraduationCap, Briefcase, UserCheck, UserPlus, Building
 import { FaInfoCircle, FaSpinner } from "react-icons/fa";
 import Link from "next/link";
 import TransparencyFilters from "@/components/transparencia/TransparencyFilters";
-import DeclaracaoInexistenciaCard from "@/components/transparencia/DeclaracaoInexistenciaCard";
+import DeclaracaoInexistenciaCard, { type DeclaracaoStatus } from "@/components/transparencia/DeclaracaoInexistenciaCard";
+import EstadoConsulta from "@/components/transparencia/EstadoConsulta";
+import SobreOsDados from "@/components/transparencia/SobreOsDados";
 import { exportToCSV, exportToJSON, exportToPDF, exportToXLSX } from "@/lib/exportUtils";
 
 type Terceirizado = {
@@ -22,13 +24,21 @@ type Terceirizado = {
 export default function TerceirizadosPage() {
     const [terceirizados, setTerceirizados] = useState<Terceirizado[]>([]);
     const [loading, setLoading] = useState(true);
+    const [erro, setErro] = useState(false);
     const [busca, setBusca] = useState("");
     const [ano, setAno] = useState("2026");
     const [mes, setMes] = useState("");
     const [status, setStatus] = useState("");
+    const [declaracaoStatus, setDeclaracaoStatus] = useState<DeclaracaoStatus>({
+        loading: true,
+        error: false,
+        hasDeclaracao: false,
+        declaracao: null,
+    });
 
     const fetchTerceirizados = async () => {
         setLoading(true);
+        setErro(false);
         try {
             const query = new URLSearchParams({ 
                 query: busca,
@@ -36,11 +46,13 @@ export default function TerceirizadosPage() {
                 mes,
                 status
             });
-            const res = await fetch(`/api/terceirizados?${query.toString()}`);
+            const res = await fetch(`/api/terceirizados?${query.toString()}`, { cache: "no-store" });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const data = await res.json();
             setTerceirizados(data.items || []);
         } catch (error) {
             console.error("Erro ao buscar terceirizados:", error);
+            setErro(true);
         } finally {
             setLoading(false);
         }
@@ -91,18 +103,7 @@ export default function TerceirizadosPage() {
                 ]}
             />
 
-            {/* Banner PNTP */}
-            <div className="bg-[#01b0ef]/10 py-5 border-b border-blue-100">
-                <div className="site-container flex flex-wrap items-center justify-center gap-6 text-[#0088b9] text-[10px] font-black uppercase tracking-widest">
-                    {["Lei de Licitações", "Transparência Pública", "PNTP 2026"].map((item) => (
-                        <span key={item} className="flex items-center gap-2 bg-white px-4 py-2 rounded-full shadow-sm border border-blue-100">
-                            <span className="text-[#50B749]">✓</span> {item}
-                        </span>
-                    ))}
-                </div>
-            </div>
-
-            <div className="site-container pt-12">
+            <main className="site-container pt-10 space-y-6">
                 <TransparencyFilters
                     searchValue={busca}
                     onSearch={setBusca}
@@ -128,42 +129,30 @@ export default function TerceirizadosPage() {
                     </div>
                 </TransparencyFilters>
 
+                <DeclaracaoInexistenciaCard
+                    modulo="terceirizados"
+                    criterioPntp="6.6"
+                    exercicio={ano}
+                    buscaAtiva={Boolean(busca.trim() || mes !== "" || status !== "")}
+                    ocultarSeVazio={true}
+                    onStatusChange={setDeclaracaoStatus}
+                />
+
                 {loading ? (
-                    <div className="flex flex-col items-center justify-center py-20 gap-4">
-                        <FaSpinner className="text-4xl text-blue-600 animate-spin" />
-                        <p className="text-slate-400 font-bold uppercase tracking-widest text-[10px]">Carregando dados...</p>
-                    </div>
+                    <EstadoConsulta tipo="carregando" mensagem="Consultando relação de terceirizados..." />
+                ) : erro ? (
+                    <EstadoConsulta
+                        tipo="erro"
+                        mensagem="Não foi possível carregar os dados de terceirizados."
+                        onTentarNovamente={() => void fetchTerceirizados()}
+                    />
                 ) : terceirizados.length === 0 ? (
-                    busca || mes !== "" || status !== "" ? (
-                        <div className="bg-white border border-blue-200 rounded-3xl p-8 flex flex-col md:flex-row items-center justify-between gap-6 shadow-sm">
-                            <div className="flex items-center gap-4">
-                                <FaInfoCircle className="text-[#0072CE] text-3xl shrink-0" />
-                                <div>
-                                    <h3 className="text-slate-900 font-black text-base uppercase tracking-tight">
-                                        Nenhum registro encontrado para os filtros aplicados
-                                    </h3>
-                                    <p className="text-slate-600 text-sm">
-                                        Limpe os filtros para visualizar todos os registros ou a declaração oficial do período.
-                                    </p>
-                                </div>
-                            </div>
-                            <button
-                                type="button"
-                                onClick={handleClearFilters}
-                                className="px-4 py-2 rounded-xl bg-[#0072CE] hover:bg-[#005ba6] text-white text-xs font-bold shrink-0 cursor-pointer"
-                            >
-                                Limpar Filtros
-                            </button>
-                        </div>
-                    ) : (
-                        <DeclaracaoInexistenciaCard
-                            modulo="terceirizados"
-                            criterioPntp="6.6"
-                            exercicio={ano}
-                            tituloFallback="Inexistência de Pessoal Terceirizado"
-                            textoFallback={`A Prefeitura Municipal de Lajes Pintadas/RN (CNPJ 08.159.394/0001-37) declara formalmente, em cumprimento ao Critério 6.6 do PNTP 2026, que não possui pessoal terceirizado com alocação contínua de mão de obra vinculado à Administração Pública Municipal no exercício de ${ano}.`}
+                    busca.trim() !== "" || mes !== "" || status !== "" || (!declaracaoStatus.loading && !declaracaoStatus.hasDeclaracao) ? (
+                        <EstadoConsulta
+                            tipo={busca.trim() !== "" || mes !== "" || status !== "" ? "vazio-filtros" : "vazio-periodo"}
+                            onLimparFiltros={handleClearFilters}
                         />
-                    )
+                    ) : null
                 ) : (
                     <div className="bg-white rounded-[2rem] shadow-2xl shadow-blue-500/5 border border-slate-100 overflow-hidden">
                         <div className="p-8 border-b border-slate-100 bg-slate-50/50 flex items-center justify-between">
@@ -220,47 +209,20 @@ export default function TerceirizadosPage() {
                         </div>
                     </div>
                 )}
-            </div>
+            </main>
 
-            <div className="site-container py-16">
-                <div className="bg-white rounded-[2rem] p-12 shadow-xl border border-slate-100 relative overflow-hidden">
-                    <div className="absolute top-0 right-0 p-12 opacity-5 pointer-events-none">
-                        <UserPlus size={200} />
-                    </div>
-
-                    <div className="relative z-10">
-                        <div className="flex items-center gap-4 mb-8">
-                            <div className="w-12 h-12 bg-blue-600 rounded-2xl flex items-center justify-center text-white shadow-lg">
-                                <Info size={24} />
-                            </div>
-                            <h2 className="text-3xl font-black text-slate-900 tracking-tighter uppercase italic">Controle de Terceirização</h2>
-                        </div>
-
-                        <div className="space-y-6 text-slate-600 font-medium leading-relaxed mb-12">
-                            <p>
-                                Em conformidade com as diretrizes de transparência pública, esta seção apresenta a relação de profissionais vinculados a empresas prestadoras de serviço que atuam na administração municipal.
-                            </p>
-                            <p>
-                                A gestão municipal assegura que todos os processos de terceirização ocorram mediante licitação pública e fiscalização rigorosa do cumprimento dos deveres trabalhistas e previdenciários pelas empresas contratadas.
-                            </p>
-                        </div>
-
-                        <div className="flex flex-col sm:flex-row gap-6">
-                            <Link 
-                                href="/transparencia/contratos" 
-                                className="flex-1 bg-slate-900 text-white text-center py-6 rounded-2xl font-black uppercase tracking-[0.2em] text-[11px] hover:bg-slate-800 transition-all shadow-xl shadow-slate-900/20 active:scale-95 flex items-center justify-center gap-3"
-                            >
-                                <FileText size={16} /> Consultar Contratos
-                            </Link>
-                            <a 
-                                href="/transparencia" 
-                                className="flex-1 bg-blue-600 text-white text-center py-6 rounded-2xl font-black uppercase tracking-[0.2em] text-[11px] hover:bg-blue-700 transition-all shadow-xl shadow-blue-600/20 active:scale-95 flex items-center justify-center gap-3"
-                            >
-                                Voltar ao Portal
-                            </a>
-                        </div>
-                    </div>
+            <div className="site-container py-10 space-y-8">
+                <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-xs space-y-3">
+                    <h2 className="text-base font-bold text-slate-900">Controle de Terceirização</h2>
+                    <p className="text-sm text-slate-600 leading-relaxed">
+                        Em conformidade com as diretrizes de transparência pública (Critério 6.6 do PNTP 2026), esta seção apresenta a relação de profissionais vinculados a empresas prestadoras de serviço ou a respectiva declaração oficial quando não houver contratações vigentes no exercício.
+                    </p>
                 </div>
+
+                <SobreOsDados
+                    fonte="Secretaria Municipal de Administração e Recursos Humanos"
+                    criterio="6.6"
+                />
             </div>
         </div>
     );

@@ -26,7 +26,10 @@ import { motion, AnimatePresence } from "framer-motion";
 import PageHeader from "@/components/PageHeader";
 import TransparencyFilters from "@/components/transparencia/TransparencyFilters";
 import { exportToCSV, exportToJSON, exportToPDF, exportToXLSX } from "@/lib/exportUtils";
-import BannerPNTP from "@/components/transparencia/BannerPNTP";
+import SobreOsDados from "@/components/transparencia/SobreOsDados";
+import DeclaracaoInexistenciaCard, { type DeclaracaoPublica } from "@/components/transparencia/DeclaracaoInexistenciaCard";
+import EstadoConsulta from "@/components/transparencia/EstadoConsulta";
+import { HISTORICO_DIARIAS } from "@/lib/diarias-historico";
 import LegislacaoClient from "../legislacao/_LegislacaoClient";
 
 const CHART_COLORS = ["#1254A3", "#F39A32", "#10B981", "#0284C7", "#8B5CF6", "#EC4899", "#F59E0B", "#64748B"];
@@ -95,6 +98,7 @@ export default function DiariasPage() {
     const [total, setTotal] = useState(0);
     const [totalValorAPI, setTotalValorAPI] = useState(0);
     const [loading, setLoading] = useState(true);
+    const [erro, setErro] = useState(false);
     const [busca, setBusca] = useState("");
     const [ano, setAno] = useState(new Date().getFullYear().toString());
     const [mes, setMes] = useState(""); // vazio = todos os meses
@@ -106,27 +110,60 @@ export default function DiariasPage() {
         setPagina(1); // resetar paginação ao mudar filtros
     }, [ano, mes, secretaria, busca]);
 
+    const fetchDiarias = async () => {
+        setLoading(true);
+        setErro(false);
+        try {
+            const params: Record<string, string> = { ano, query: busca };
+            if (mes) params.mes = mes;
+            if (secretaria) params.secretaria = secretaria;
+            const res = await fetch(`/api/diarias?${new URLSearchParams(params)}`, { cache: "no-store" });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+            setDiarias(data.items || []);
+            setTotal(data.total || 0);
+            setTotalValorAPI(data.totalValor || 0);
+        } catch (error) {
+            console.error("Erro ao buscar diárias:", error);
+            setErro(true);
+        } finally {
+            setLoading(false);
+        }
+    };
+
     useEffect(() => {
-        const fetchDiarias = async () => {
-            setLoading(true);
-            try {
-                const params: Record<string, string> = { ano, query: busca };
-                if (mes) params.mes = mes;
-                if (secretaria) params.secretaria = secretaria;
-                const res = await fetch(`/api/diarias?${new URLSearchParams(params)}`);
-                const data = await res.json();
-                setDiarias(data.items || []);
-                setTotal(data.total || 0);
-                setTotalValorAPI(data.totalValor || 0);
-            } catch (error) {
-                console.error("Erro ao buscar diárias:", error);
-            } finally {
-                setLoading(false);
-            }
-        };
-        const timer = setTimeout(fetchDiarias, 300);
+        const timer = setTimeout(() => { void fetchDiarias(); }, 300);
         return () => clearTimeout(timer);
     }, [ano, mes, secretaria, busca]);
+
+    const declaracaoInternacionalAno = useMemo<DeclaracaoPublica | null>(() => {
+        const anoNum = parseInt(ano, 10);
+        const hist = HISTORICO_DIARIAS.find((h) => h.ano === anoNum);
+        if (!hist) return null;
+        const d = hist.declaracaoNaoRegulamentacao;
+        const parts = String(d.dataEmissao || "").split("/");
+        const isoDate =
+            parts.length === 3
+                ? new Date(`${parts[2]}-${parts[1]}-${parts[0]}T12:00:00Z`).toISOString()
+                : new Date().toISOString();
+        return {
+            id: d.protocolo,
+            modulo: "diarias_internacionais",
+            criterioPntp: "7.2",
+            orgaoResponsavel: d.orgaoEmissor,
+            exercicio: hist.ano,
+            competencia: "Exercício Anual",
+            tipoSituacao: "nao_ocorrencia_declarada",
+            textoDeclaracao: `${d.texto} ${d.declaracaoNaoOcorrencia}`,
+            fundamentoLegal: d.fundamentoLegal,
+            responsavelNome: d.responsavel,
+            responsavelCargo: d.cargoResponsavel,
+            arquivoAssinadoUrl: null,
+            dataEmissao: isoDate,
+            dataConferencia: isoDate,
+            ativa: true,
+        };
+    }, [ano]);
 
     const handleClearFilters = () => {
         setBusca("");
@@ -313,17 +350,6 @@ export default function DiariasPage() {
                     </a>
                 </motion.div>
 
-                {/* Declaração Oficial Banner */}
-                <motion.div variants={itemVariants} className="bg-amber-50 border-l-4 border-[#F39A32] rounded-xl p-5 flex items-center gap-4 mb-8">
-                    <FaInfoCircle className="text-[#F39A32] text-2xl shrink-0" />
-                    <div>
-                        <h4 className="text-xs font-black uppercase text-[#12304A] tracking-wider mb-0.5">Declaração Oficial de Não Ocorrência</h4>
-                        <p className="text-xs text-[#5B738B]">
-                            Declaração de inexistência de regulamentação ou realização de despesas com Diárias Internacionais no exercício.
-                        </p>
-                    </div>
-                </motion.div>
-
                 {/* Filters Section */}
                 <motion.div variants={itemVariants} className="mb-8">
                     <TransparencyFilters
@@ -354,25 +380,39 @@ export default function DiariasPage() {
                     </TransparencyFilters>
                 </motion.div>
 
+                {/* Declaração Oficial de Não Ocorrência para Diárias Internacionais (imediatamente após os filtros) */}
+                {declaracaoInternacionalAno && (
+                    <div className="mb-8">
+                        <DeclaracaoInexistenciaCard
+                            modulo="diarias_internacionais"
+                            criterioPntp="7.2"
+                            exercicio={ano}
+                            declaracaoInicial={declaracaoInternacionalAno}
+                            titulo="Diárias Internacionais (Viagens ao Exterior)"
+                            escopo="Diárias Internacionais"
+                            buscaAtiva={Boolean(busca.trim())}
+                            ocultarSeVazio={true}
+                        />
+                    </div>
+                )}
+
                 {/* View Switcher: Lista vs Gráficos */}
                 <div className="flex bg-white p-1 rounded-xl border border-[#DDE3EA] w-fit mb-8 shadow-sm">
                     <button
                         onClick={() => setAbaVisual("lista")}
-                        className={`flex items-center gap-2 px-5 py-2 rounded-lg text-xs font-bold transition-all ${
-                            abaVisual === "lista"
-                                ? "bg-[#1254A3] text-white shadow-sm"
-                                : "text-[#5B738B] hover:text-[#1254A3]"
-                        }`}
+                        className={`flex items-center gap-2 px-5 py-2 rounded-lg text-xs font-bold transition-all ${abaVisual === "lista"
+                            ? "bg-[#1254A3] text-white shadow-sm"
+                            : "text-[#5B738B] hover:text-[#1254A3]"
+                            }`}
                     >
                         <FaTable size={13} /> Lista de Concessões ({diarias.length})
                     </button>
                     <button
                         onClick={() => setAbaVisual("graficos")}
-                        className={`flex items-center gap-2 px-5 py-2 rounded-lg text-xs font-bold transition-all ${
-                            abaVisual === "graficos"
-                                ? "bg-[#1254A3] text-white shadow-sm"
-                                : "text-[#5B738B] hover:text-[#1254A3]"
-                        }`}
+                        className={`flex items-center gap-2 px-5 py-2 rounded-lg text-xs font-bold transition-all ${abaVisual === "graficos"
+                            ? "bg-[#1254A3] text-white shadow-sm"
+                            : "text-[#5B738B] hover:text-[#1254A3]"
+                            }`}
                     >
                         <FaChartLine size={13} /> Gráficos nos Resultados
                     </button>
@@ -438,32 +478,18 @@ export default function DiariasPage() {
                 <div className="space-y-12">
                     <AnimatePresence mode="wait">
                         {loading ? (
-                            <motion.div
-                                initial={{ opacity: 0 }}
-                                animate={{ opacity: 1 }}
-                                exit={{ opacity: 0 }}
-                                className="bg-white rounded-[3rem] p-32 text-center border border-slate-100 shadow-2xl shadow-slate-200/30"
-                            >
-                                <div className="relative inline-block mb-8">
-                                    <div className="w-24 h-24 border-8 border-slate-100 rounded-full" />
-                                    <div className="absolute inset-0 border-8 border-blue-600 border-t-transparent rounded-full animate-spin" />
-                                    <FaPlaneDeparture className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-blue-100" size={40} />
-                                </div>
-                                <p className="text-[12px] font-black text-slate-300 uppercase tracking-[0.5em] animate-pulse">Sincronizando Atos de Concessão</p>
-                            </motion.div>
+                            <EstadoConsulta tipo="carregando" mensagem="Consultando concessões de diárias..." />
+                        ) : erro ? (
+                            <EstadoConsulta
+                                tipo="erro"
+                                mensagem="Não foi possível carregar os registros de diárias."
+                                onTentarNovamente={() => void fetchDiarias()}
+                            />
                         ) : diarias.length === 0 ? (
-                            <motion.div
-                                initial={{ opacity: 0, scale: 0.98 }}
-                                animate={{ opacity: 1, scale: 1 }}
-                                className="bg-white rounded-2xl p-16 text-center border border-[#DDE3EA] shadow-sm"
-                            >
-                                <div className="w-16 h-16 bg-slate-50 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-sm">
-                                    <FaMagnifyingGlass className="text-slate-400 text-2xl" />
-                                </div>
-                                <h4 className="text-xl font-bold text-[#12304A] mb-2">Nenhuma diária localizada</h4>
-                                <p className="text-[#5B738B] text-sm mb-6">Verifique os filtros aplicados ou consulte outro período fiscal.</p>
-                                <button onClick={handleClearFilters} className="px-6 py-2.5 bg-[#1254A3] text-white rounded-xl text-xs font-bold hover:bg-[#0d3f7c] transition-all shadow-sm active:scale-95">Resetar Filtros</button>
-                            </motion.div>
+                            <EstadoConsulta
+                                tipo={busca.trim() !== "" || mes !== "" || secretaria !== "" ? "vazio-filtros" : "vazio-periodo"}
+                                onLimparFiltros={handleClearFilters}
+                            />
                         ) : (
                             <motion.div
                                 variants={containerVariants}
@@ -608,15 +634,10 @@ export default function DiariasPage() {
                     </div>
                 </motion.div>
 
-                <motion.div variants={itemVariants} className="mt-24">
-                    <BannerPNTP />
-                    <div className="mt-20 text-center">
-                        <p className="text-[10px] font-black text-slate-300 uppercase tracking-[0.5em] leading-[2] max-w-2xl mx-auto">
-                            GESTÃO DE DIÁRIAS E PASSAGENS • PREFEITURA DE LAJES PINTADAS/RN <br />
-                            <span className="opacity-40 font-bold italic">Processamento eletrônico em conformidade com as recomendações do Ministério Público Estadual.</span>
-                        </p>
-                    </div>
-                </motion.div>
+                <SobreOsDados
+                    fonte="Controladoria Geral e Secretaria Municipal de Finanças"
+                    criterio="7.1 / 7.2"
+                />
             </motion.main>
         </div>
     );

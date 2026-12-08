@@ -9,6 +9,7 @@ import {
     FaChevronDown,
     FaChevronUp,
     FaEdit,
+    FaExclamationTriangle,
     FaExternalLinkAlt,
     FaFilePdf,
     FaFileUpload,
@@ -22,6 +23,7 @@ import {
 } from "react-icons/fa";
 import AdminModal from "@/components/admin/AdminModal";
 import { obterModeloDeclaracao } from "@/lib/declaracoes-catalogo";
+import { detectarDivergenciaExercicioDeclaracao } from "@/lib/declaracao-validacao";
 import { exportToPDF } from "@/lib/exportUtils";
 import { MUNICIPIO } from "@/config/municipio";
 
@@ -173,6 +175,7 @@ export default function DeclaracaoInexistenciaBanner({
     const [responsavelCargo, setResponsavelCargo] = useState<string>(modelo.responsavelCargoPadrao);
     const [fundamentoLegal, setFundamentoLegal] = useState<string>(modelo.fundamentoLegalPadrao);
     const [textoDeclaracao, setTextoDeclaracao] = useState<string>("");
+    const [textoEditadoManual, setTextoEditadoManual] = useState<boolean>(false);
     const [arquivoAssinadoUrl, setArquivoAssinadoUrl] = useState<string>("");
     const [ativa, setAtiva] = useState<boolean>(true);
 
@@ -232,6 +235,7 @@ export default function DeclaracaoInexistenciaBanner({
         setResponsavelCargo(modelo.responsavelCargoPadrao);
         setFundamentoLegal(modelo.fundamentoLegalPadrao);
         setTextoDeclaracao(modelo.gerarTextoPadrao(anoAtual, "Exercício Anual", org));
+        setTextoEditadoManual(false);
         setArquivoAssinadoUrl("");
         setAtiva(true);
         setModalOpen(true);
@@ -248,6 +252,7 @@ export default function DeclaracaoInexistenciaBanner({
         setResponsavelCargo(d.responsavelCargo || modelo.responsavelCargoPadrao);
         setFundamentoLegal(d.fundamentoLegal || modelo.fundamentoLegalPadrao);
         setTextoDeclaracao(d.textoDeclaracao);
+        setTextoEditadoManual(true);
         setArquivoAssinadoUrl(d.arquivoAssinadoUrl || "");
         setAtiva(Boolean(d.ativa));
         setModalOpen(true);
@@ -423,6 +428,12 @@ export default function DeclaracaoInexistenciaBanner({
                                         Sem declaração ativa publicada
                                     </span>
                                 )}
+                                {declaracaoAtiva &&
+                                    detectarDivergenciaExercicioDeclaracao(declaracaoAtiva).divergente && (
+                                        <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 inline-flex items-center gap-1">
+                                            <FaExclamationTriangle size={10} /> Divergência de exercício no texto
+                                        </span>
+                                    )}
                             </div>
 
                             {declaracaoAtiva ? (
@@ -667,9 +678,19 @@ export default function DeclaracaoInexistenciaBanner({
                                 min={2018}
                                 max={2035}
                                 value={exercicio}
-                                onChange={(e) =>
-                                    setExercicio(Number(e.target.value) || new Date().getFullYear())
-                                }
+                                onChange={(e) => {
+                                    const novoAno = Number(e.target.value) || new Date().getFullYear();
+                                    setExercicio(novoAno);
+                                    if (!editingId && !textoEditadoManual) {
+                                        setTextoDeclaracao(
+                                            modelo.gerarTextoPadrao(
+                                                novoAno,
+                                                competencia,
+                                                orgaoResponsavel || modelo.orgaoResponsavelPadrao
+                                            )
+                                        );
+                                    }
+                                }}
                                 className="input-field text-xs font-bold"
                             />
                         </div>
@@ -768,10 +789,29 @@ export default function DeclaracaoInexistenciaBanner({
                             rows={5}
                             required
                             value={textoDeclaracao}
-                            onChange={(e) => setTextoDeclaracao(e.target.value)}
+                            onChange={(e) => {
+                                setTextoEditadoManual(true);
+                                setTextoDeclaracao(e.target.value);
+                            }}
                             className="input-field text-xs leading-relaxed"
                             placeholder="Redija a declaração formal de inexistência..."
                         />
+                        {detectarDivergenciaExercicioDeclaracao({
+                            exercicio,
+                            textoDeclaracao,
+                        }).divergente && (
+                            <p className="mt-1.5 text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 flex items-start gap-2">
+                                <FaExclamationTriangle className="text-amber-700 shrink-0 mt-0.5" size={12} />
+                                <span>
+                                    {
+                                        detectarDivergenciaExercicioDeclaracao({
+                                            exercicio,
+                                            textoDeclaracao,
+                                        }).mensagem
+                                    }
+                                </span>
+                            </p>
+                        )}
                     </div>
 
                     <div className="rounded-xl border border-slate-200 bg-[#F4F7FB] p-3.5 space-y-2">

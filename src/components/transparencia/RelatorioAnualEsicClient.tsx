@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
-import BannerPNTP from "@/components/transparencia/BannerPNTP";
+import SobreOsDados from "@/components/transparencia/SobreOsDados";
 import { exportToCSV, exportToJSON, exportToPDF, exportToXLSX } from "@/lib/exportUtils";
 import {
     ResponsiveContainer,
@@ -313,12 +313,6 @@ export default function RelatorioAnualEsicClient({
             />
 
             <main className="site-container py-10 space-y-8">
-                <BannerPNTP
-                    criterio="Art. 30, Inciso III da LAI"
-                    requisito="Divulgação anual de relatório estatístico contendo pedidos recebidos, atendidos, indeferidos e informações genéricas sobre os solicitantes"
-                    status="REGULAR"
-                />
-
                 {loading ? (
                     <div className="bg-white rounded-3xl p-20 flex flex-col items-center justify-center border border-gray-200">
                         <FaSpinner className="animate-spin text-4xl text-[#1254A3] mb-3" />
@@ -989,6 +983,10 @@ export default function RelatorioAnualEsicClient({
                         </div>
                     </>
                 )}
+                <SobreOsDados
+                    fonte="e-SIC / Transparência Passiva — Controladoria Geral do Município"
+                    criterio="Art. 30, Inciso III da LAI"
+                />
             </main>
         </div>
     );

@@ -28,9 +28,10 @@ import {
 import { motion, AnimatePresence } from "framer-motion";
 import PageHeader from "@/components/PageHeader";
 import TransparencyFilters from "@/components/transparencia/TransparencyFilters";
-import DeclaracaoInexistenciaCard from "@/components/transparencia/DeclaracaoInexistenciaCard";
+import DeclaracaoInexistenciaCard, { type DeclaracaoStatus } from "@/components/transparencia/DeclaracaoInexistenciaCard";
+import EstadoConsulta from "@/components/transparencia/EstadoConsulta";
 import { exportToCSV, exportToJSON, exportToPDF, exportToXLSX } from "@/lib/exportUtils";
-import BannerPNTP from "@/components/transparencia/BannerPNTP";
+import SobreOsDados from "@/components/transparencia/SobreOsDados";
 import { MUNICIPIO } from "@/config/municipio";
 
 type Convenio = {
@@ -78,32 +79,43 @@ const itemVariants = {
 export default function ConveniosPage() {
     const [convenios, setConvenios] = useState<Convenio[]>([]);
     const [loading, setLoading] = useState(true);
+    const [erro, setErro] = useState(false);
     const [busca, setBusca] = useState("");
     const [ano, setAno] = useState(new Date().getFullYear().toString());
     const [status, setStatus] = useState("");
     const [abaTipo, setAbaTipo] = useState<"todos" | "concedido" | "recebido">("todos");
     const [visualizacao, setVisualizacao] = useState<"tabela" | "grafico">("tabela");
+    const [declaracaoStatus, setDeclaracaoStatus] = useState<DeclaracaoStatus>({
+        loading: true,
+        error: false,
+        hasDeclaracao: false,
+        declaracao: null,
+    });
+
+    const fetchConvenios = async () => {
+        setLoading(true);
+        setErro(false);
+        try {
+            const query = new URLSearchParams({
+                ano,
+                status,
+                query: busca,
+                ...(abaTipo !== "todos" && { tipo: abaTipo })
+            });
+            const res = await fetch(`/api/convenios?${query.toString()}`, { cache: "no-store" });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+            setConvenios(data.items || []);
+        } catch (error) {
+            console.error("Erro ao buscar convênios:", error);
+            setErro(true);
+        } finally {
+            setLoading(false);
+        }
+    };
 
     useEffect(() => {
-        const fetchConvenios = async () => {
-            setLoading(true);
-            try {
-                const query = new URLSearchParams({
-                    ano,
-                    status,
-                    query: busca,
-                    ...(abaTipo !== "todos" && { tipo: abaTipo })
-                });
-                const res = await fetch(`/api/convenios?${query.toString()}`);
-                const data = await res.json();
-                setConvenios(data.items || []);
-            } catch (error) {
-                console.error("Erro ao buscar convênios:", error);
-            } finally {
-                setLoading(false);
-            }
-        };
-        const timer = setTimeout(fetchConvenios, 300);
+        const timer = setTimeout(() => { void fetchConvenios(); }, 300);
         return () => clearTimeout(timer);
     }, [ano, status, busca, abaTipo]);
 
@@ -447,43 +459,42 @@ export default function ConveniosPage() {
                     </div>
                 )}
 
-                {/* Conteúdo: Lista de Instrumentos ou Declaração Oficial de Inexistência */}
+                {/* Declaração Oficial aplicável (imediatamente após os filtros, oculta durante busca textual) */}
+                <div className="mb-8">
+                    <DeclaracaoInexistenciaCard
+                        modulo={abaTipo === "concedido" ? "convenios_concedidos" : "convenios_recebidos"}
+                        criterioPntp={abaTipo === "concedido" ? "5.2" : "5.1"}
+                        exercicio={ano}
+                        escopo={
+                            abaTipo === "todos"
+                                ? "Transferências voluntárias e convênios no recorte declarado"
+                                : abaTipo === "recebido"
+                                ? "Convênios e repasses recebidos"
+                                : "Convênios e repasses concedidos"
+                        }
+                        buscaAtiva={Boolean(busca.trim() || status !== "")}
+                        ocultarSeVazio={true}
+                        onStatusChange={setDeclaracaoStatus}
+                    />
+                </div>
+
+                {/* Conteúdo: Lista de Instrumentos ou Estado */}
                 <AnimatePresence mode="wait">
                     {loading ? (
-                        <div className="bg-white rounded-2xl p-16 text-center border border-[#DDE3EA] shadow-sm">
-                            <FaSpinner className="animate-spin text-3xl text-[#1254A3] mx-auto mb-3" />
-                            <p className="text-xs font-bold text-[#5B738B] uppercase tracking-wider">Consultando base de convênios e transferências...</p>
-                        </div>
+                        <EstadoConsulta tipo="carregando" mensagem="Consultando base de convênios e transferências..." />
+                    ) : erro ? (
+                        <EstadoConsulta
+                            tipo="erro"
+                            mensagem="Não foi possível carregar os convênios e transferências."
+                            onTentarNovamente={() => void fetchConvenios()}
+                        />
                     ) : convenios.length === 0 ? (
-                        <div className="space-y-4">
-                            <DeclaracaoInexistenciaCard
-                                modulo={abaTipo === "recebido" ? "convenios_recebidos" : "convenios_concedidos"}
-                                criterioPntp={abaTipo === "recebido" ? "5.1" : "5.2"}
-                                exercicio={ano}
-                                tituloFallback={
-                                    abaTipo === "recebido"
-                                        ? "Não Houve Transferências Recebidas no Exercício Selecionado"
-                                        : "Não Houve Transferências Concedidas no Exercício Selecionado"
-                                }
-                                textoFallback={`A Prefeitura Municipal de Lajes Pintadas/RN declara formalmente, para fins de transparência pública ativa e cumprimento do Critério PNTP, que não realizou transferências voluntárias ou termos de fomento para o recorte selecionado no exercício de ${ano}.`}
+                        busca.trim() !== "" || status !== "" || (!declaracaoStatus.loading && !declaracaoStatus.hasDeclaracao) ? (
+                            <EstadoConsulta
+                                tipo={busca.trim() !== "" || status !== "" ? "vazio-filtros" : "vazio-periodo"}
+                                onLimparFiltros={handleClearFilters}
                             />
-                            <div className="flex flex-wrap justify-center gap-3">
-                                <button
-                                    onClick={handleClearFilters}
-                                    className="px-5 py-2.5 bg-[#1254A3] text-white rounded-xl text-xs font-bold hover:bg-[#0d4282] transition-all cursor-pointer"
-                                >
-                                    Ver Todos os Exercícios
-                                </button>
-                                <a
-                                    href={`https://portaldatransparencia.gov.br/transferencias/por-municipio?codigoIbge=2406601&anoReferencia=${ano}`}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="px-5 py-2.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-800 rounded-xl text-xs font-bold transition-all flex items-center gap-2"
-                                >
-                                    <FaExternalLinkAlt size={11} /> Confirmar no Portal Federal (IBGE 2406601)
-                                </a>
-                            </div>
-                        </div>
+                        ) : null
                     ) : (
                         <div className="grid grid-cols-1 gap-6">
                             {convenios.map((c) => {
@@ -585,17 +596,10 @@ export default function ConveniosPage() {
                     )}
                 </AnimatePresence>
 
-                <div className="mt-12 space-y-6">
-                    <BannerPNTP />
-                    <div className="text-center pt-2">
-                        <p className="text-xs text-[#5B738B]">
-                            PORTAL DA TRANSPARÊNCIA • PREFEITURA DE LAJES PINTADAS/RN <br/>
-                            <span className="italic">
-                                Identificador Municipal Oficial: Código IBGE 2406601 • CNPJ 08.159.394/0001-37 (Distinto de Lajes/RN - IBGE 2406700).
-                            </span>
-                        </p>
-                    </div>
-                </div>
+                <SobreOsDados
+                    fonte="Setor de Convênios e Prestação de Contas — Prefeitura Municipal de Lajes Pintadas/RN (IBGE 2406601)"
+                    criterio="5.1 / 5.2"
+                />
             </main>
         </div>
     );

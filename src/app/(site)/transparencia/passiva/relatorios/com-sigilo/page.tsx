@@ -3,7 +3,9 @@
 import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
-import BannerPNTP from "@/components/transparencia/BannerPNTP";
+import SobreOsDados from "@/components/transparencia/SobreOsDados";
+import DeclaracaoInexistenciaCard, { type DeclaracaoPublica } from "@/components/transparencia/DeclaracaoInexistenciaCard";
+import EstadoConsulta from "@/components/transparencia/EstadoConsulta";
 import TransparencyFilters from "@/components/transparencia/TransparencyFilters";
 import { exportToCSV, exportToJSON, exportToPDF, exportToXLSX } from "@/lib/exportUtils";
 import {
@@ -51,6 +53,7 @@ type DeclaracaoInfo = {
 
 export default function SICRelatoriosClassificadosPage() {
     const [loading, setLoading] = useState(true);
+    const [erro, setErro] = useState(false);
     const [itens, setItens] = useState<ClassificadaItem[]>([]);
     const [search, setSearch] = useState("");
     const [ano, setAno] = useState("TODOS");
@@ -67,13 +70,17 @@ export default function SICRelatoriosClassificadosPage() {
 
     const fetchData = useCallback(async () => {
         setLoading(true);
+        setErro(false);
         try {
             const params = new URLSearchParams({
                 tipo: "classificadas",
                 ano,
                 grau: grauFiltro,
             });
-            const res = await fetch(`/api/transparencia/esic-relatorios?${params.toString()}`);
+            const res = await fetch(`/api/transparencia/esic-relatorios?${params.toString()}`, {
+                cache: "no-store",
+            });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const data = await res.json();
             setItens(data.itens || []);
             if (Array.isArray(data.anosDisponiveis) && data.anosDisponiveis.length > 0) {
@@ -86,6 +93,7 @@ export default function SICRelatoriosClassificadosPage() {
             setDeclaracao(data.declaracaoInexistencia || null);
         } catch (err) {
             console.error(err);
+            setErro(true);
         } finally {
             setLoading(false);
         }
@@ -173,12 +181,6 @@ export default function SICRelatoriosClassificadosPage() {
             />
 
             <main className="site-container py-10 space-y-6">
-                <BannerPNTP
-                    criterio="Art. 30, Inciso II e Art. 24 da LAI"
-                    requisito="Rol das informações classificadas em cada grau de sigilo com assunto, categoria, dispositivo legal e respectivo prazo de restrição"
-                    status="REGULAR"
-                />
-
                 {/* Resumo por Grau de Sigilo (clicável para filtrar cada grau) */}
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                     <button
@@ -311,55 +313,6 @@ export default function SICRelatoriosClassificadosPage() {
                     </button>
                 </div>
 
-                {/* Declaração Oficial (renderizada sempre que houver documento zero ou aviso legal) */}
-                {declaracao && (
-                    <div
-                        className={`rounded-3xl p-6 sm:p-8 shadow-sm border ${
-                            statsGlobais.total === 0
-                                ? "bg-gradient-to-br from-slate-900 via-[#1254A3] to-[#002855] text-white border-blue-900"
-                                : "bg-blue-50/70 border-blue-200 text-slate-800"
-                        }`}
-                    >
-                        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                            <div className="space-y-2 max-w-4xl">
-                                <span
-                                    className={`text-[10px] font-black uppercase tracking-widest block ${
-                                        statsGlobais.total === 0 ? "text-amber-300" : "text-[#1254A3]"
-                                    }`}
-                                >
-                                    Nota Oficial • {declaracao.fundamentoLegal}
-                                </span>
-                                <p
-                                    className={`text-sm leading-relaxed ${
-                                        statsGlobais.total === 0 ? "text-blue-50 font-medium" : "text-slate-700"
-                                    }`}
-                                >
-                                    {declaracao.texto}
-                                </p>
-                                <p
-                                    className={`text-xs ${
-                                        statsGlobais.total === 0 ? "text-blue-200" : "text-slate-500"
-                                    }`}
-                                >
-                                    <strong>Responsável:</strong> {declaracao.responsavel} •{" "}
-                                    <strong>Emissão:</strong>{" "}
-                                    {new Date(declaracao.dataEmissao).toLocaleDateString("pt-BR")}
-                                </p>
-                            </div>
-                            <button
-                                onClick={() => handleExport("pdf")}
-                                className={`shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs transition-all ${
-                                    statsGlobais.total === 0
-                                        ? "bg-amber-400 hover:bg-amber-300 text-slate-900 shadow-lg"
-                                        : "bg-[#1254A3] hover:bg-blue-800 text-white"
-                                }`}
-                            >
-                                <FaFilePdf /> Baixar Relatório Oficial (PDF)
-                            </button>
-                        </div>
-                    </div>
-                )}
-
                 {/* Barra de Filtros */}
                 <TransparencyFilters
                     onSearch={setSearch}
@@ -389,6 +342,39 @@ export default function SICRelatoriosClassificadosPage() {
                     </select>
                 </TransparencyFilters>
 
+                {/* Declaração Oficial (imediatamente após os filtros, apenas quando não há busca textual) */}
+                {declaracao && !search.trim() && (
+                    <DeclaracaoInexistenciaCard
+                        modulo="informacoes_classificadas"
+                        criterioPntp="Art. 30, II da LAI"
+                        titulo="Rol de Informações Classificadas por Grau de Sigilo"
+                        escopo={statsGlobais.total > 0 ? "Categorias sem registros classificados" : undefined}
+                        ocultarSeVazio={true}
+                        declaracaoInicial={{
+                            id: `esic-classificadas-${ano}`,
+                            modulo: "informacoes_classificadas",
+                            criterioPntp: "Art. 30, II (LAI)",
+                            orgaoResponsavel: declaracao.responsavel || "Controladoria Geral / e-SIC",
+                            exercicio:
+                                ano !== "TODOS" && !Number.isNaN(Number(ano))
+                                    ? Number(ano)
+                                    : declaracao.dataEmissao
+                                    ? new Date(declaracao.dataEmissao).getFullYear()
+                                    : new Date().getFullYear(),
+                            competencia: ano === "TODOS" ? "Todos os exercícios" : "Exercício Anual",
+                            tipoSituacao: "nao_ocorrencia_declarada",
+                            textoDeclaracao: declaracao.texto,
+                            fundamentoLegal: declaracao.fundamentoLegal || "Lei nº 12.527/2011 — Art. 30, II",
+                            responsavelNome: declaracao.responsavel || "Controladoria Geral do Município",
+                            responsavelCargo: null,
+                            arquivoAssinadoUrl: null,
+                            dataEmissao: declaracao.dataEmissao || new Date().toISOString(),
+                            dataConferencia: declaracao.dataEmissao || new Date().toISOString(),
+                            ativa: true,
+                        } as DeclaracaoPublica}
+                    />
+                )}
+
                 {/* Tabela de Documentos Classificados */}
                 <div className="bg-white rounded-3xl border border-gray-200 shadow-sm overflow-hidden">
                     <div className="p-6 border-b border-gray-100 flex flex-wrap items-center justify-between gap-2">
@@ -407,24 +393,33 @@ export default function SICRelatoriosClassificadosPage() {
                     </div>
 
                     {loading ? (
-                        <div className="p-16 text-center">
-                            <FaSpinner className="animate-spin text-3xl text-[#1254A3] mx-auto mb-2" />
-                            <p className="text-xs text-gray-500 font-semibold">Consultando rol de sigilo...</p>
-                        </div>
+                        <EstadoConsulta tipo="carregando" mensagem="Consultando rol de sigilo..." className="border-0 rounded-none" />
+                    ) : erro ? (
+                        <EstadoConsulta
+                            tipo="erro"
+                            mensagem="Não foi possível carregar o rol de informações classificadas."
+                            onTentarNovamente={() => void fetchData()}
+                            className="border-0 rounded-none"
+                        />
                     ) : filtered.length === 0 ? (
-                        <div className="p-12 text-center space-y-3">
-                            <div className="w-16 h-16 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto">
-                                <FaInfoCircle className="text-3xl" />
-                            </div>
-                            <h3 className="text-lg font-bold text-gray-800">
-                                Nenhum documento classificado encontrado para os filtros atuais
-                            </h3>
-                            <p className="text-sm text-gray-500 max-w-2xl mx-auto">
-                                {statsGlobais.total === 0
-                                    ? "Até o momento, não existem documentos administrativos classificados sob sigilo nos graus Reservado, Secreto ou Ultrassecreto na Prefeitura Municipal de Lajes Pintadas/RN."
-                                    : "Tente limpar os filtros de busca, ano ou grau de sigilo para visualizar todos os documentos cadastrados."}
-                            </p>
-                        </div>
+                        <EstadoConsulta
+                            tipo={search.trim() !== "" || ano !== "TODOS" || grauFiltro !== "TODOS" ? "vazio-filtros" : "vazio-periodo"}
+                            descricao={
+                                statsGlobais.total === 0
+                                    ? "Até o momento, não existem documentos administrativos classificados sob sigilo nos graus Reservado, Secreto ou Ultrassecreto."
+                                    : undefined
+                            }
+                            onLimparFiltros={
+                                search.trim() !== "" || ano !== "TODOS" || grauFiltro !== "TODOS"
+                                    ? () => {
+                                          setSearch("");
+                                          setAno("TODOS");
+                                          setGrauFiltro("TODOS");
+                                      }
+                                    : undefined
+                            }
+                            className="border-0 rounded-none"
+                        />
                     ) : (
                         <div className="overflow-x-auto">
                             <table className="w-full text-left border-collapse text-sm">
@@ -552,6 +547,16 @@ export default function SICRelatoriosClassificadosPage() {
                         <span className="text-xs font-bold text-emerald-700">Acessar →</span>
                     </Link>
                 </div>
+
+                <SobreOsDados
+                    fonte="e-SIC / Transparência Passiva — Controladoria Geral do Município"
+                    criterio="Art. 30, Inciso II e Art. 24 da LAI"
+                    ultimaAtualizacao={
+                        declaracao?.dataEmissao
+                            ? new Date(declaracao.dataEmissao).toLocaleDateString("pt-BR")
+                            : null
+                    }
+                />
             </main>
         </div>
     );

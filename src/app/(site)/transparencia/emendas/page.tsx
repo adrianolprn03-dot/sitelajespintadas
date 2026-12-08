@@ -4,7 +4,8 @@ import { prisma } from "@/lib/prisma";
 import EmendasClientPage from "./EmendasClientPage";
 import { FaCoins, FaUserTie, FaHandshake, FaChartPie, FaCalendarCheck } from "react-icons/fa";
 import BannerPNTP from "@/components/transparencia/BannerPNTP";
-import DeclaracaoInexistenciaCard from "@/components/transparencia/DeclaracaoInexistenciaCard";
+import { resolverFiltroModuloDeclaracao } from "@/lib/declaracoes-catalogo";
+import type { DeclaracaoPublica } from "@/components/transparencia/DeclaracaoInexistenciaCard";
 
 export const metadata: Metadata = {
     title: "Emendas Parlamentares | Portal da Transparência",
@@ -32,6 +33,30 @@ export default async function EmendasTransparencyPage() {
         ? emendas.reduce((max, e) => e.dataImportacao > max ? e.dataImportacao : max, emendas[0].dataImportacao)
         : null;
 
+    let declaracaoInicial: DeclaracaoPublica | null = null;
+    try {
+        const { aliases, criterioEfetivo } = resolverFiltroModuloDeclaracao("emendas_parlamentares", "17.1");
+        const found = await prisma.declaracaoTransparencia.findFirst({
+            where: {
+                ativa: true,
+                OR: [
+                    { modulo: { in: aliases } },
+                    ...(criterioEfetivo ? [{ criterioPntp: criterioEfetivo }] : []),
+                ],
+            },
+            orderBy: [{ exercicio: "desc" }, { dataEmissao: "desc" }],
+        });
+        if (found) {
+            declaracaoInicial = {
+                ...found,
+                dataEmissao: found.dataEmissao.toISOString(),
+                dataConferencia: found.dataConferencia.toISOString(),
+            };
+        }
+    } catch {
+        declaracaoInicial = null;
+    }
+
     return (
         <div className="min-h-screen bg-[#fcfdfe] font-['Montserrat',sans-serif]">
             <PageHeader
@@ -47,14 +72,6 @@ export default async function EmendasTransparencyPage() {
             />
 
             <div className="site-container py-12 -mt-12 relative z-30">
-                <div className="mb-8">
-                    <DeclaracaoInexistenciaCard
-                        modulo="emendas_parlamentares"
-                        criterioPntp="17.1"
-                        ocultarSeVazio={true}
-                    />
-                </div>
-
                 {/* Info & Legal Banner */}
                 <div className="bg-white/60 backdrop-blur-xl border border-blue-100 rounded-[2.5rem] p-8 md:p-10 mb-12 shadow-2xl shadow-blue-500/5 flex flex-col md:flex-row items-center gap-8 group">
                     <div className="w-16 h-16 bg-blue-600 rounded-2xl flex items-center justify-center text-white shadow-xl shadow-blue-500/30 group-hover:scale-110 transition-transform duration-500">
@@ -136,13 +153,22 @@ export default async function EmendasTransparencyPage() {
                 </div>
 
                 {/* Tabela interativa (Lado do Cliente) */}
-                <div className="mb-20">
+                <div className="mb-12">
                     <EmendasClientPage
                         initialData={JSON.parse(JSON.stringify(emendas))}
+                        declaracaoInicial={declaracaoInicial}
                     />
                 </div>
 
-                <BannerPNTP />
+                <BannerPNTP
+                    fonte="Portal da Transparência Federal / TransfereGov"
+                    criterio="17.1"
+                    ultimaAtualizacao={
+                        ultimaImportacao
+                            ? new Date(ultimaImportacao).toLocaleDateString("pt-BR")
+                            : null
+                    }
+                />
             </div>
         </div>
     );

@@ -2,8 +2,9 @@
 
 import React, { useState } from "react";
 import PageHeader from "@/components/PageHeader";
-import BannerPNTP from "@/components/transparencia/BannerPNTP";
-import DeclaracaoInexistenciaCard from "@/components/transparencia/DeclaracaoInexistenciaCard";
+import SobreOsDados from "@/components/transparencia/SobreOsDados";
+import DeclaracaoInexistenciaCard, { type DeclaracaoStatus } from "@/components/transparencia/DeclaracaoInexistenciaCard";
+import EstadoConsulta from "@/components/transparencia/EstadoConsulta";
 import { 
     FaGavel, FaExternalLinkAlt, 
     FaDownload, FaShieldAlt
@@ -13,8 +14,12 @@ import { MUNICIPIO } from "@/config/municipio";
 
 export default function SancoesAdministrativasPage() {
     const [ano, setAno] = useState("2026");
-    const [busca, setBusca] = useState("");
-    const [loading, setLoading] = useState(false);
+    const [declaracaoStatus, setDeclaracaoStatus] = useState<DeclaracaoStatus>({
+        loading: true,
+        error: false,
+        hasDeclaracao: false,
+        declaracao: null,
+    });
 
     const handleExport = (format: "pdf" | "csv" | "json" | "xlsx") => {
         const payload = [
@@ -90,9 +95,17 @@ export default function SancoesAdministrativasPage() {
                     modulo="sancoes_administrativas"
                     criterioPntp="8.7"
                     exercicio={ano}
-                    tituloFallback="Inexistência de Sanções Administrativas Aplicadas a Fornecedores"
-                    textoFallback={`A ${MUNICIPIO.nomeCompleto} (${MUNICIPIO.uf}), CNPJ ${MUNICIPIO.cnpj}, declara para os devidos fins de direito e cumprimento do art. 156 da Lei Federal nº 14.133/2021 e do Critério 8.7 do PNTP 2026 que, no exercício de ${ano}, não constam sanções administrativas vigentes (advertência, multa rescisória, impedimento de licitar/contratar ou declaração de inidoneidade) aplicadas pela Administração Direta a fornecedores, pessoas físicas ou jurídicas licitantes.`}
+                    ocultarSeVazio={true}
+                    onStatusChange={setDeclaracaoStatus}
                 />
+
+                {!declaracaoStatus.loading && !declaracaoStatus.error && !declaracaoStatus.hasDeclaracao && (
+                    <EstadoConsulta
+                        tipo="vazio-periodo"
+                        mensagem={`Nenhuma sanção administrativa aplicada ou declaração cadastrada para o exercício de ${ano}.`}
+                        descricao="Consulte outro exercício no filtro acima ou verifique os cadastros nacionais abaixo."
+                    />
+                )}
 
                 {/* Consultas Públicas Oficiais aos Cadastros Nacionais de Sanções */}
                 <div className="bg-white rounded-3xl p-8 border border-[#DDE3EA] shadow-sm space-y-6">
@@ -182,7 +195,15 @@ export default function SancoesAdministrativasPage() {
                     </div>
                 </div>
 
-                <BannerPNTP />
+                <SobreOsDados
+                    fonte="Comissão de Licitações e Controladoria Geral do Município"
+                    criterio="8.7"
+                    ultimaAtualizacao={
+                        declaracaoStatus.declaracao?.dataConferencia
+                            ? new Date(declaracaoStatus.declaracao.dataConferencia).toLocaleDateString("pt-BR")
+                            : null
+                    }
+                />
             </main>
         </div>
     );

@@ -3,7 +3,9 @@
 import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
-import BannerPNTP from "@/components/transparencia/BannerPNTP";
+import SobreOsDados from "@/components/transparencia/SobreOsDados";
+import DeclaracaoInexistenciaCard, { type DeclaracaoPublica } from "@/components/transparencia/DeclaracaoInexistenciaCard";
+import EstadoConsulta from "@/components/transparencia/EstadoConsulta";
 import TransparencyFilters from "@/components/transparencia/TransparencyFilters";
 import { exportToCSV, exportToJSON, exportToPDF, exportToXLSX } from "@/lib/exportUtils";
 import {
@@ -49,6 +51,7 @@ type DeclaracaoOficial = {
 
 export default function SICRelatoriosDesclassificadosPage() {
     const [loading, setLoading] = useState(true);
+    const [erro, setErro] = useState(false);
     const [itens, setItens] = useState<DesclassificadaItem[]>([]);
     const [total12Meses, setTotal12Meses] = useState(0);
     const [periodoInicio, setPeriodoInicio] = useState<string | null>(null);
@@ -60,10 +63,13 @@ export default function SICRelatoriosDesclassificadosPage() {
 
     const fetchData = useCallback(async () => {
         setLoading(true);
+        setErro(false);
         try {
             const res = await fetch(
-                `/api/transparencia/esic-relatorios?tipo=desclassificadas&ano=${ano}`
+                `/api/transparencia/esic-relatorios?tipo=desclassificadas&ano=${ano}`,
+                { cache: "no-store" }
             );
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const data = await res.json();
             setItens(data.itens || []);
             setTotal12Meses(data.totalUltimos12Meses ?? data.total ?? 0);
@@ -75,6 +81,7 @@ export default function SICRelatoriosDesclassificadosPage() {
             setDeclaracao(data.declaracaoOficial || null);
         } catch (err) {
             console.error(err);
+            setErro(true);
         } finally {
             setLoading(false);
         }
@@ -192,12 +199,6 @@ export default function SICRelatoriosDesclassificadosPage() {
             />
 
             <main className="site-container py-10 space-y-6">
-                <BannerPNTP
-                    criterio="Art. 30, Inciso I da LAI"
-                    requisito="Divulgação da lista de informações desclassificadas nos últimos 12 meses"
-                    status="REGULAR"
-                />
-
                 {/* Faixa de Período dos Últimos 12 Meses */}
                 {periodoInicio && periodoFim && (
                     <div className="bg-white rounded-2xl border border-gray-200 px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
@@ -217,60 +218,6 @@ export default function SICRelatoriosDesclassificadosPage() {
                     </div>
                 )}
 
-                {/* Declaração Oficial */}
-                <div className="bg-gradient-to-br from-[#0F172A] via-[#1254A3] to-[#002855] rounded-3xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden">
-                    <div className="absolute right-0 top-0 opacity-10 pointer-events-none">
-                        <FaShieldAlt className="w-64 h-64 -mr-10 -mt-10" />
-                    </div>
-                    <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-                        <div className="space-y-3 max-w-3xl">
-                            <div className="flex items-center gap-3">
-                                <div className="w-11 h-11 rounded-2xl bg-amber-400/20 border border-amber-300/30 flex items-center justify-center shrink-0">
-                                    <FaCheckCircle className="text-amber-300 text-xl" />
-                                </div>
-                                <div>
-                                    <span className="text-[11px] font-black uppercase tracking-widest text-amber-300 block">
-                                        Lei de Acesso à Informação • Art. 30, Inciso I
-                                    </span>
-                                    <h2 className="text-xl sm:text-2xl font-black text-white">
-                                        {total12Meses === 0
-                                            ? "Declaração Oficial: Sem Desclassificações nos Últimos 12 Meses"
-                                            : "Registro Oficial: Informações Desclassificadas nos Últimos 12 Meses"}
-                                    </h2>
-                                </div>
-                            </div>
-
-                            <p className="text-sm text-blue-100 leading-relaxed font-medium bg-white/5 p-4 rounded-2xl border border-white/10">
-                                “
-                                {declaracao?.texto ||
-                                    "Declaramos a inexistência de documentos ou informações desclassificadas no Município de Lajes Pintadas/RN nos últimos 12 meses."}
-                                ”
-                            </p>
-
-                            <div className="flex flex-wrap gap-4 text-xs text-blue-200">
-                                <span>
-                                    <strong className="text-white">Fundamento Legal:</strong>{" "}
-                                    {declaracao?.fundamentoLegal || "Art. 30, inciso I da Lei nº 12.527/2011"}
-                                </span>
-                                <span>•</span>
-                                <span>
-                                    <strong className="text-white">Responsável:</strong>{" "}
-                                    {declaracao?.responsavel || "Controladoria Geral do Município"}
-                                </span>
-                            </div>
-                        </div>
-
-                        <div className="flex flex-col gap-3 shrink-0">
-                            <button
-                                onClick={baixarDeclaracaoPdf}
-                                className="flex items-center justify-center gap-2 bg-amber-400 hover:bg-amber-300 text-slate-900 px-5 py-3.5 rounded-2xl font-black text-xs shadow-lg transition-all"
-                            >
-                                <FaFilePdf className="text-base" /> Baixar Declaração Oficial (PDF)
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
                 {/* Filtros */}
                 <TransparencyFilters
                     onSearch={setSearch}
@@ -288,6 +235,40 @@ export default function SICRelatoriosDesclassificadosPage() {
                     placeholder="Buscar por código, assunto, categoria, órgão ou ato de desclassificação..."
                 />
 
+                {/* Declaração Oficial (imediatamente após os filtros, oculta durante busca textual) */}
+                {declaracao && !search.trim() && (
+                    <DeclaracaoInexistenciaCard
+                        modulo="informacoes_desclassificadas"
+                        criterioPntp="Art. 30, I da LAI"
+                        titulo="Rol de Informações Desclassificadas (Últimos 12 Meses)"
+                        escopo={total12Meses > 0 ? "Períodos ou categorias sem ocorrência" : undefined}
+                        ocultarSeVazio={true}
+                        declaracaoInicial={{
+                            id: `esic-desclassificadas-${ano}`,
+                            modulo: "informacoes_desclassificadas",
+                            criterioPntp: "Art. 30, I (LAI)",
+                            orgaoResponsavel: declaracao.responsavel || "Controladoria Geral do Município",
+                            exercicio:
+                                ano !== "TODOS" && !Number.isNaN(Number(ano))
+                                    ? Number(ano)
+                                    : declaracao.dataEmissao
+                                    ? new Date(declaracao.dataEmissao).getFullYear()
+                                    : new Date().getFullYear(),
+                            competencia: "Últimos 12 Meses",
+                            tipoSituacao: "nao_ocorrencia_declarada",
+                            textoDeclaracao: declaracao.texto,
+                            fundamentoLegal:
+                                declaracao.fundamentoLegal || "Art. 30, inciso I da Lei nº 12.527/2011",
+                            responsavelNome: declaracao.responsavel || "Controladoria Geral do Município",
+                            responsavelCargo: null,
+                            arquivoAssinadoUrl: declaracao.arquivoAssinadoUrl || null,
+                            dataEmissao: declaracao.dataEmissao || new Date().toISOString(),
+                            dataConferencia: declaracao.dataEmissao || new Date().toISOString(),
+                            ativa: true,
+                        } as DeclaracaoPublica}
+                    />
+                )}
+
                 {/* Tabela de Desclassificadas */}
                 <div className="bg-white rounded-3xl border border-gray-200 shadow-sm overflow-hidden">
                     <div className="p-6 border-b border-gray-100 flex items-center justify-between">
@@ -297,23 +278,33 @@ export default function SICRelatoriosDesclassificadosPage() {
                     </div>
 
                     {loading ? (
-                        <div className="p-16 text-center">
-                            <FaSpinner className="animate-spin text-3xl text-[#1254A3] mx-auto mb-2" />
-                            <p className="text-xs text-gray-500 font-semibold">
-                                Verificando base de informações desclassificadas...
-                            </p>
-                        </div>
+                        <EstadoConsulta tipo="carregando" mensagem="Verificando base de informações desclassificadas..." className="border-0 rounded-none" />
+                    ) : erro ? (
+                        <EstadoConsulta
+                            tipo="erro"
+                            mensagem="Não foi possível carregar o rol de informações desclassificadas."
+                            onTentarNovamente={() => void fetchData()}
+                            className="border-0 rounded-none"
+                        />
                     ) : filtered.length === 0 ? (
-                        <div className="p-12 text-center space-y-2">
-                            <p className="text-sm font-bold text-gray-700">
-                                {total12Meses === 0
+                        <EstadoConsulta
+                            tipo={search.trim() !== "" || ano !== "TODOS" ? "vazio-filtros" : "vazio-periodo"}
+                            mensagem={
+                                search.trim() === "" && ano === "TODOS" && total12Meses === 0
                                     ? "Nenhuma informação desclassificada nos últimos 12 meses."
-                                    : "Nenhum registro encontrado para os filtros aplicados."}
-                            </p>
-                            <p className="text-xs text-gray-500 max-w-lg mx-auto">
-                                Quando houver extinção de prazo de sigilo ou ato de desclassificação publicado nos últimos 12 meses, todos os detalhes constarão automaticamente nesta tabela pública.
-                            </p>
-                        </div>
+                                    : undefined
+                            }
+                            descricao="Quando houver extinção de prazo de sigilo ou ato de desclassificação publicado nos últimos 12 meses, os detalhes constarão automaticamente nesta tabela pública."
+                            onLimparFiltros={
+                                search.trim() !== "" || ano !== "TODOS"
+                                    ? () => {
+                                          setSearch("");
+                                          setAno("TODOS");
+                                      }
+                                    : undefined
+                            }
+                            className="border-0 rounded-none"
+                        />
                     ) : (
                         <div className="overflow-x-auto">
                             <table className="w-full text-left border-collapse text-sm">
@@ -428,6 +419,16 @@ export default function SICRelatoriosDesclassificadosPage() {
                         <span className="text-xs font-bold text-rose-700">Acessar →</span>
                     </Link>
                 </div>
+
+                <SobreOsDados
+                    fonte="e-SIC / Transparência Passiva — Controladoria Geral do Município"
+                    criterio="Art. 30, Inciso I da LAI"
+                    ultimaAtualizacao={
+                        declaracao?.dataEmissao
+                            ? new Date(declaracao.dataEmissao).toLocaleDateString("pt-BR")
+                            : null
+                    }
+                />
             </main>
         </div>
     );

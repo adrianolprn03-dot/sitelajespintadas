@@ -7,6 +7,7 @@ import {
     FaArchive,
     FaCheckCircle,
     FaEdit,
+    FaExclamationTriangle,
     FaExternalLinkAlt,
     FaFilePdf,
     FaFileUpload,
@@ -23,6 +24,7 @@ import {
     CATALOGO_DECLARACOES_INEXISTENCIA,
     obterModeloDeclaracao,
 } from "@/lib/declaracoes-catalogo";
+import { detectarDivergenciaExercicioDeclaracao } from "@/lib/declaracao-validacao";
 import {
     baixarCertidaoDeclaracaoPDF,
     type DeclaracaoRegistro,
@@ -68,6 +70,7 @@ export default function AdminDeclaracoesPage() {
     const [responsavelCargo, setResponsavelCargo] = useState("");
     const [fundamentoLegal, setFundamentoLegal] = useState("");
     const [textoDeclaracao, setTextoDeclaracao] = useState("");
+    const [textoEditadoManual, setTextoEditadoManual] = useState(false);
     const [arquivoAssinadoUrl, setArquivoAssinadoUrl] = useState("");
     const [ativa, setAtiva] = useState(true);
 
@@ -105,6 +108,7 @@ export default function AdminDeclaracoesPage() {
         setResponsavelCargo(mod.responsavelCargoPadrao);
         setFundamentoLegal(mod.fundamentoLegalPadrao);
         setTextoDeclaracao(mod.gerarTextoPadrao(anoRef, compRef, mod.orgaoResponsavelPadrao));
+        setTextoEditadoManual(false);
     };
 
     const abrirNovaDeclaracao = (slugInicial = "terceirizados") => {
@@ -114,6 +118,7 @@ export default function AdminDeclaracoesPage() {
         setCompetencia("Exercício Anual");
         setArquivoAssinadoUrl("");
         setAtiva(true);
+        setTextoEditadoManual(false);
         aplicarModelo(slugInicial, anoAtual, "Exercício Anual");
         setModalOpen(true);
     };
@@ -131,6 +136,7 @@ export default function AdminDeclaracoesPage() {
         setResponsavelCargo(d.responsavelCargo || mod.responsavelCargoPadrao);
         setFundamentoLegal(d.fundamentoLegal || mod.fundamentoLegalPadrao);
         setTextoDeclaracao(d.textoDeclaracao);
+        setTextoEditadoManual(true);
         setArquivoAssinadoUrl(d.arquivoAssinadoUrl || "");
         setAtiva(Boolean(d.ativa));
         setModalOpen(true);
@@ -544,7 +550,24 @@ export default function AdminDeclaracoesPage() {
                                                     ? "Não Aplicável"
                                                     : "Não Ocorrência"}
                                             </span>
+                                            {detectarDivergenciaExercicioDeclaracao(d).divergente && (
+                                                <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 inline-flex items-center gap-1">
+                                                    <FaExclamationTriangle className="text-amber-700" size={10} />
+                                                    Divergência de exercício no texto
+                                                </span>
+                                            )}
                                         </div>
+
+                                        {(() => {
+                                            const div = detectarDivergenciaExercicioDeclaracao(d);
+                                            if (!div.divergente || !div.mensagem) return null;
+                                            return (
+                                                <div className="bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2.5 text-[11px] text-amber-900 flex items-start gap-2">
+                                                    <FaExclamationTriangle className="text-amber-700 shrink-0 mt-0.5" size={12} />
+                                                    <span>{div.mensagem}</span>
+                                                </div>
+                                            );
+                                        })()}
 
                                         <p className="text-xs text-slate-700 leading-relaxed bg-[#F4F7FB] p-3.5 rounded-xl border border-slate-100">
                                             “{d.textoDeclaracao}”
@@ -737,7 +760,20 @@ export default function AdminDeclaracoesPage() {
                                 min={2018}
                                 max={2035}
                                 value={exercicio}
-                                onChange={(e) => setExercicio(Number(e.target.value) || anoAtual)}
+                                onChange={(e) => {
+                                    const novoAno = Number(e.target.value) || anoAtual;
+                                    setExercicio(novoAno);
+                                    if (!editingId && !textoEditadoManual) {
+                                        const mod = obterModeloDeclaracao(modulo);
+                                        setTextoDeclaracao(
+                                            mod.gerarTextoPadrao(
+                                                novoAno,
+                                                competencia,
+                                                orgaoResponsavel || mod.orgaoResponsavelPadrao
+                                            )
+                                        );
+                                    }
+                                }}
                                 className="input-field text-xs font-bold"
                             />
                         </div>
@@ -833,9 +869,28 @@ export default function AdminDeclaracoesPage() {
                             rows={5}
                             required
                             value={textoDeclaracao}
-                            onChange={(e) => setTextoDeclaracao(e.target.value)}
+                            onChange={(e) => {
+                                setTextoEditadoManual(true);
+                                setTextoDeclaracao(e.target.value);
+                            }}
                             className="input-field text-xs leading-relaxed"
                         />
+                        {detectarDivergenciaExercicioDeclaracao({
+                            exercicio,
+                            textoDeclaracao,
+                        }).divergente && (
+                            <p className="mt-1.5 text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 flex items-start gap-2">
+                                <FaExclamationTriangle className="text-amber-700 shrink-0 mt-0.5" size={12} />
+                                <span>
+                                    {
+                                        detectarDivergenciaExercicioDeclaracao({
+                                            exercicio,
+                                            textoDeclaracao,
+                                        }).mensagem
+                                    }
+                                </span>
+                            </p>
+                        )}
                     </div>
 
                     <div className="rounded-xl border border-slate-200 bg-[#F4F7FB] p-3.5 space-y-2">

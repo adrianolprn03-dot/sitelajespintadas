@@ -10,6 +10,7 @@ import { prisma } from "@/lib/prisma";
 import Link from "next/link";
 import LeiEstruturaButtons from "@/components/transparencia/LeiEstruturaButtons";
 import DataAtualizacao from "@/components/transparencia/DataAtualizacao";
+import SobreOsDados from "@/components/transparencia/SobreOsDados";
 
 export const metadata: Metadata = {
     title: "Dados Institucionais | Portal da Transparência – Lajes Pintadas/RN",
@@ -96,28 +97,6 @@ export default async function InstitucionalPage() {
             />
 
             <div className="site-container py-12 space-y-12">
-
-                {/* Banner PNTP */}
-                <div className="bg-blue-950 rounded-[2.5rem] p-8 flex flex-col md:flex-row items-center gap-6 relative overflow-hidden">
-                    <div className="absolute top-0 right-0 w-64 h-64 bg-blue-500/10 rounded-full blur-3xl -mr-32 -mt-32 pointer-events-none" />
-                    <div className="w-14 h-14 bg-blue-500 text-white rounded-2xl flex items-center justify-center shadow-xl shrink-0">
-                        <Shield size={26} />
-                    </div>
-                    <div className="flex-1">
-                        <p className="text-[10px] font-black text-blue-400 uppercase tracking-widest mb-1">PNTP 2026 — Conformidade</p>
-                        <p className="text-white font-bold text-sm leading-relaxed">
-                            Esta página atende ao <strong>Art. 8º, §1º da Lei nº 12.527/2011 (LAI)</strong> e aos critérios do
-                            Programa Nacional de Transparência Pública (PNTP 2026), publicando os dados de identificação
-                            institucional, competências, estrutura e localização da entidade.
-                        </p>
-                    </div>
-                    <Link
-                        href="/transparencia/radar"
-                        className="shrink-0 flex items-center gap-2 px-6 py-3 bg-blue-500 text-white rounded-2xl text-[10px] font-black uppercase tracking-widest hover:bg-blue-400 transition-all"
-                    >
-                        <Award size={14} /> Ver Radar PNTP
-                    </Link>
-                </div>
 
                 {/* Grid Principal */}
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
@@ -422,19 +401,14 @@ export default async function InstitucionalPage() {
                             </div>
                         </div>
 
-                        {/* Atualização */}
-                        <div className="bg-emerald-50 border border-emerald-100 rounded-[2.5rem] p-6 space-y-4">
-                            <div>
-                                <p className="text-[9px] font-black text-emerald-600 uppercase tracking-widest mb-2">Atualização dos Dados</p>
-                                <p className="text-xs text-emerald-800 font-medium leading-relaxed">
-                                    Informações atualizadas conforme a periodicidade exigida pelo Art. 8º da Lei nº 12.527/2011.
-                                    Dados dinâmicos sincronizados com o painel administrativo.
-                                </p>
-                            </div>
-                            <DataAtualizacao variant="banner" dataAtualizacao="29/07/2026" />
-                        </div>
                     </div>
                 </div>
+
+                <SobreOsDados
+                    fonte="Prefeitura Municipal de Lajes Pintadas/RN — Dados Institucionais e Estrutura Administrativa"
+                    criterio="Art. 8º, §1º da LAI"
+                    ultimaAtualizacao="29/07/2026"
+                />
             </div>
         </div>
     );

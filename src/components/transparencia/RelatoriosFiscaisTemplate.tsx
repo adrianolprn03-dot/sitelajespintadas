@@ -21,7 +21,11 @@ import {
     Legend
 } from "recharts";
 import PageHeader from "@/components/PageHeader";
-import BannerPNTP from "@/components/transparencia/BannerPNTP";
+import SobreOsDados from "@/components/transparencia/SobreOsDados";
+import DeclaracaoInexistenciaCard, {
+    type DeclaracaoPublica,
+} from "@/components/transparencia/DeclaracaoInexistenciaCard";
+import EstadoConsulta from "@/components/transparencia/EstadoConsulta";
 import { motion, AnimatePresence } from "framer-motion";
 import { exportToCSV, exportToJSON, exportToPDF, exportToXLSX } from "@/lib/exportUtils";
 import PDFViewer from "@/components/transparencia/PDFViewer";
@@ -165,6 +169,7 @@ const getTipoMeta = (tipo: string) => {
 export default function RelatoriosFiscaisTemplate({ title, subtitle, tipo, icon, breadcrumbLabel, showTabs, declaracao }: Props) {
     const [relatorios, setRelatorios] = useState<RelatorioFiscal[]>([]);
     const [loading, setLoading] = useState(true);
+    const [erro, setErro] = useState(false);
     const [search, setSearch] = useState("");
     const [tabAtiva, setTabAtiva] = useState(showTabs ? "TODOS" : tipo);
     const [anoFiltro, setAnoFiltro] = useState<number | null>(null);
@@ -172,80 +177,86 @@ export default function RelatoriosFiscaisTemplate({ title, subtitle, tipo, icon,
     const [pdfViewer, setPdfViewer] = useState<{ url: string; titulo: string } | null>(null);
     const [abaVisual, setAbaVisual] = useState<"lista" | "graficos">("lista");
 
-    useEffect(() => {
-        const fetchRelatorios = async () => {
-            try {
-                setLoading(true);
-                const urls = [
-                    showTabs ? "/api/admin/relatorios-fiscais" : `/api/admin/relatorios-fiscais?tipo=${tipo}`
-                ];
+    const fetchRelatorios = useCallback(async () => {
+        try {
+            setLoading(true);
+            setErro(false);
+            const urls = [
+                showTabs ? "/api/admin/relatorios-fiscais" : `/api/admin/relatorios-fiscais?tipo=${tipo}`
+            ];
 
-                const hasBudget = showTabs?.some(t => ["LOA", "LDO", "PPA"].includes(t));
-                if (hasBudget) {
-                    urls.push("/api/legislacao?tipo=LOA,LDO,PPA&limit=200");
-                }
-                
-                const docTypes = showTabs ? showTabs.map(t => t.toLowerCase()).join(",") : tipo.toLowerCase();
-                urls.push(`/api/documentos?tipo=${docTypes}`);
-
-                const responses = await Promise.all(urls.map(url => fetch(url)));
-                const dataSets = await Promise.all(responses.map(res => res.ok ? res.json() : []));
-
-                let combinedRecords: RelatorioFiscal[] = [];
-
-                if (dataSets[0]) {
-                    combinedRecords = [...(Array.isArray(dataSets[0]) ? dataSets[0] : [])];
-                }
-
-                if (hasBudget && dataSets[1] && dataSets[1].items) {
-                    const mappedBudget: RelatorioFiscal[] = dataSets[1].items.map((item: any) => ({
-                        id: item.id,
-                        titulo: item.ementa,
-                        tipo: item.tipo,
-                        periodo: "Instrumento de Planejamento",
-                        ano: item.ano,
-                        arquivo: item.arquivo || "",
-                        dataPublicacao: item.criadoEm
-                    }));
-                    combinedRecords = [...combinedRecords, ...mappedBudget];
-                }
-
-                const docIndex = hasBudget ? 2 : 1;
-                if (dataSets[docIndex]) {
-                    const mappedDocs: RelatorioFiscal[] = (Array.isArray(dataSets[docIndex]) ? dataSets[docIndex] : []).map((item: any) => ({
-                        id: item.id,
-                        titulo: item.titulo,
-                        tipo: item.tipo.toUpperCase(),
-                        periodo: "Documento",
-                        ano: item.ano || new Date(item.criadoEm).getFullYear(),
-                        arquivo: item.arquivo || "",
-                        dataPublicacao: item.criadoEm
-                    }));
-                    combinedRecords = [...combinedRecords, ...mappedDocs];
-                }
-
-                // Deduplicação inteligente de registros por id e por título/arquivo
-                const seen = new Set<string>();
-                const uniqueRecords: RelatorioFiscal[] = [];
-                for (const r of combinedRecords) {
-                    const key = r.id || `${r.ano}-${r.tipo}-${r.titulo}`.toLowerCase().trim();
-                    const urlKey = r.arquivo ? r.arquivo.toLowerCase().trim() : "";
-                    if (!seen.has(key) && (!urlKey || !seen.has(urlKey))) {
-                        seen.add(key);
-                        if (urlKey) seen.add(urlKey);
-                        uniqueRecords.push(r);
-                    }
-                }
-
-                setRelatorios(uniqueRecords);
-            } catch (error) {
-                console.error("Erro ao buscar relatórios:", error);
-            } finally {
-                setLoading(false);
+            const hasBudget = showTabs?.some(t => ["LOA", "LDO", "PPA"].includes(t));
+            if (hasBudget) {
+                urls.push("/api/legislacao?tipo=LOA,LDO,PPA&limit=200");
             }
-        };
-        fetchRelatorios();
+            
+            const docTypes = showTabs ? showTabs.map(t => t.toLowerCase()).join(",") : tipo.toLowerCase();
+            urls.push(`/api/documentos?tipo=${docTypes}`);
+
+            const responses = await Promise.all(urls.map(url => fetch(url, { cache: "no-store" })));
+            if (!responses[0]?.ok && responses.every(r => !r.ok)) {
+                throw new Error("Falha ao consultar relatórios fiscais");
+            }
+            const dataSets = await Promise.all(responses.map(res => res.ok ? res.json() : []));
+
+            let combinedRecords: RelatorioFiscal[] = [];
+
+            if (dataSets[0]) {
+                combinedRecords = [...(Array.isArray(dataSets[0]) ? dataSets[0] : [])];
+            }
+
+            if (hasBudget && dataSets[1] && dataSets[1].items) {
+                const mappedBudget: RelatorioFiscal[] = dataSets[1].items.map((item: any) => ({
+                    id: item.id,
+                    titulo: item.ementa,
+                    tipo: item.tipo,
+                    periodo: "Instrumento de Planejamento",
+                    ano: item.ano,
+                    arquivo: item.arquivo || "",
+                    dataPublicacao: item.criadoEm
+                }));
+                combinedRecords = [...combinedRecords, ...mappedBudget];
+            }
+
+            const docIndex = hasBudget ? 2 : 1;
+            if (dataSets[docIndex]) {
+                const mappedDocs: RelatorioFiscal[] = (Array.isArray(dataSets[docIndex]) ? dataSets[docIndex] : []).map((item: any) => ({
+                    id: item.id,
+                    titulo: item.titulo,
+                    tipo: item.tipo.toUpperCase(),
+                    periodo: "Documento",
+                    ano: item.ano || new Date(item.criadoEm).getFullYear(),
+                    arquivo: item.arquivo || "",
+                    dataPublicacao: item.criadoEm
+                }));
+                combinedRecords = [...combinedRecords, ...mappedDocs];
+            }
+
+            // Deduplicação inteligente de registros por id e por título/arquivo
+            const seen = new Set<string>();
+            const uniqueRecords: RelatorioFiscal[] = [];
+            for (const r of combinedRecords) {
+                const key = r.id || `${r.ano}-${r.tipo}-${r.titulo}`.toLowerCase().trim();
+                const urlKey = r.arquivo ? r.arquivo.toLowerCase().trim() : "";
+                if (!seen.has(key) && (!urlKey || !seen.has(urlKey))) {
+                    seen.add(key);
+                    if (urlKey) seen.add(urlKey);
+                    uniqueRecords.push(r);
+                }
+            }
+
+            setRelatorios(uniqueRecords);
+        } catch (error) {
+            console.error("Erro ao buscar relatórios:", error);
+            setErro(true);
+        } finally {
+            setLoading(false);
+        }
     }, [tipo, showTabs]);
+
+    useEffect(() => {
+        void fetchRelatorios();
+    }, [fetchRelatorios]);
 
     const filtered = relatorios.filter(r => {
         const matchesSearch = r.titulo.toLowerCase().includes(search.toLowerCase()) || 
@@ -331,61 +342,6 @@ export default function RelatoriosFiscaisTemplate({ title, subtitle, tipo, icon,
             />
 
             <div className="site-container py-10">
-                
-                {/* ═══════ DECLARAÇÃO OFICIAL PNTP / NOTA DE TRANSPARÊNCIA ═══════ */}
-                {declaracao && (
-                    <motion.div 
-                        initial={{ opacity: 0, y: -10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        className="bg-white rounded-3xl p-6 md:p-8 border border-amber-200/80 shadow-xl shadow-amber-500/5 mb-10 relative overflow-hidden"
-                    >
-                        <div className="absolute top-0 right-0 w-64 h-64 bg-amber-500/5 rounded-full blur-3xl -mr-20 -mt-20 pointer-events-none" />
-                        
-                        {/* Status / Header */}
-                        <div className="flex flex-wrap items-center justify-between gap-4 mb-6 pb-5 border-b border-amber-100/80">
-                            <div className="flex items-center gap-3">
-                                <div className="p-3 bg-amber-500 text-white rounded-2xl shadow-md shadow-amber-500/20">
-                                    <FaShieldHalved size={22} />
-                                </div>
-                                <div>
-                                    <span className="text-[10px] font-black text-amber-600 uppercase tracking-widest block mb-0.5">
-                                        Declaração de Transparência Pública (PNTP)
-                                    </span>
-                                    <h3 className="text-xl font-black text-slate-800 tracking-tight">
-                                        {typeof declaracao === "object" && "exercicios" in declaracao 
-                                            ? declaracao.exercicios 
-                                            : "Declaração Oficial"}
-                                    </h3>
-                                </div>
-                            </div>
-                            {typeof declaracao === "object" && "dataAtualizacao" in declaracao && (
-                                <div className="flex items-center gap-2 px-4 py-2 bg-amber-50 text-amber-900 rounded-full border border-amber-200 text-xs font-bold shadow-sm">
-                                    <FaCalendarDays size={13} className="text-amber-600" />
-                                    <span>Data de Atualização: <strong className="text-amber-950 font-black">{declaracao.dataAtualizacao}</strong></span>
-                                </div>
-                            )}
-                        </div>
-
-                        {/* Text Content */}
-                        {typeof declaracao === "object" && "declaracao" in declaracao ? (
-                            <div className="space-y-4 text-slate-700 text-sm md:text-base leading-relaxed">
-                                {declaracao.textoInicial && (
-                                    <p className="text-slate-600 font-medium">
-                                        {declaracao.textoInicial}
-                                    </p>
-                                )}
-                                <div className="p-6 bg-amber-50/70 rounded-2xl border-l-4 border-amber-500 border border-amber-200/50 shadow-inner">
-                                    <p className="font-semibold text-slate-800 leading-relaxed">
-                                        {declaracao.declaracao}
-                                    </p>
-                                </div>
-                            </div>
-                        ) : (
-                            declaracao
-                        )}
-                    </motion.div>
-                )}
-                
                 {/* Stats Cards - Padrão Novo */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
                     <div className="bg-white p-6 rounded-2xl shadow-sm border border-[#DDE3EA] flex items-center justify-between">
@@ -671,6 +627,58 @@ export default function RelatoriosFiscaisTemplate({ title, subtitle, tipo, icon,
                     )}
                 </div>
 
+                {/* ═══════ DECLARAÇÃO OFICIAL (IMEDIATAMENTE APÓS OS FILTROS) ═══════ */}
+                {declaracao && !search.trim() && (
+                    <div className="mb-8">
+                        {typeof declaracao === "object" && "declaracao" in declaracao ? (
+                            <DeclaracaoInexistenciaCard
+                                modulo={tipo.toLowerCase()}
+                                titulo={title}
+                                escopo={declaracao.exercicios}
+                                ocultarSeVazio={true}
+                                declaracaoInicial={{
+                                    id: `relatorio-${tipo.toLowerCase()}`,
+                                    modulo: tipo.toLowerCase(),
+                                    criterioPntp: null,
+                                    orgaoResponsavel: "Prefeitura Municipal de Lajes Pintadas/RN",
+                                    exercicio: (() => {
+                                        const anos = String(declaracao.exercicios || "").match(/20\d{2}/g);
+                                        return anos && anos.length > 0
+                                            ? parseInt(anos[anos.length - 1], 10)
+                                            : new Date().getFullYear();
+                                    })(),
+                                    competencia: declaracao.exercicios || "Exercício Anual",
+                                    tipoSituacao: "nao_ocorrencia_declarada",
+                                    textoDeclaracao: [declaracao.textoInicial, declaracao.declaracao]
+                                        .filter(Boolean)
+                                        .join(" "),
+                                    fundamentoLegal: "Lei Federal nº 12.527/2011 (LAI) e Critérios do PNTP 2026.",
+                                    responsavelNome: "Prefeitura Municipal de Lajes Pintadas/RN",
+                                    responsavelCargo: "Controladoria Geral do Município",
+                                    arquivoAssinadoUrl: null,
+                                    dataEmissao: (() => {
+                                        const parts = String(declaracao.dataAtualizacao || "").split("/");
+                                        if (parts.length === 3) {
+                                            return new Date(`${parts[2]}-${parts[1]}-${parts[0]}T12:00:00Z`).toISOString();
+                                        }
+                                        return new Date().toISOString();
+                                    })(),
+                                    dataConferencia: (() => {
+                                        const parts = String(declaracao.dataAtualizacao || "").split("/");
+                                        if (parts.length === 3) {
+                                            return new Date(`${parts[2]}-${parts[1]}-${parts[0]}T12:00:00Z`).toISOString();
+                                        }
+                                        return new Date().toISOString();
+                                    })(),
+                                    ativa: true,
+                                } as DeclaracaoPublica}
+                            />
+                        ) : (
+                            declaracao
+                        )}
+                    </div>
+                )}
+
                 {/* ═══════ CONTADOR ═══════ */}
                 <div className="flex items-center justify-between mb-6">
                     <p className="text-sm text-slate-500">
@@ -681,28 +689,26 @@ export default function RelatoriosFiscaisTemplate({ title, subtitle, tipo, icon,
                 {/* ═══════ LISTAGEM ESTRUTURADA (123 456) ═══════ */}
                 <div className="space-y-12">
                     {loading ? (
-                        <div className="flex flex-col items-center justify-center py-20">
-                            <div className="w-12 h-12 border-4 border-primary-200 border-t-primary-600 rounded-full animate-spin mb-4" />
-                            <p className="text-sm text-slate-400 font-medium">Carregando relatórios fiscais...</p>
-                        </div>
+                        <EstadoConsulta tipo="carregando" mensagem="Carregando relatórios fiscais..." />
+                    ) : erro ? (
+                        <EstadoConsulta
+                            tipo="erro"
+                            mensagem="Não foi possível carregar os relatórios fiscais."
+                            onTentarNovamente={() => void fetchRelatorios()}
+                        />
                     ) : anosDisponiveis.length === 0 ? (
-                        <div className="text-center py-20 bg-white rounded-2xl border-2 border-dashed border-slate-200">
-                            <div className="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-6">
-                                <FaChartLine className="text-slate-300" size={28} />
-                            </div>
-                            <h4 className="text-lg font-bold text-slate-700 mb-2">Nenhum documento encontrado</h4>
-                            <p className="text-sm text-slate-400 mb-6 max-w-md mx-auto">
-                                Não há relatórios para os filtros selecionados. Tente alterar os critérios de busca.
-                            </p>
-                            {hasActiveFilters && (
-                                <button
-                                    onClick={() => { setSearch(""); setAnoFiltro(null); if (showTabs) setTabAtiva("TODOS"); }}
-                                    className="px-6 py-3 bg-primary-600 text-white rounded-xl text-sm font-bold hover:bg-primary-700 transition-colors"
-                                >
-                                    Limpar filtros
-                                </button>
-                            )}
-                        </div>
+                        <EstadoConsulta
+                            tipo={hasActiveFilters ? "vazio-filtros" : "vazio-periodo"}
+                            onLimparFiltros={
+                                hasActiveFilters
+                                    ? () => {
+                                          setSearch("");
+                                          setAnoFiltro(null);
+                                          if (showTabs) setTabAtiva("TODOS");
+                                      }
+                                    : undefined
+                            }
+                        />
                     ) : (
                         <AnimatePresence mode="popLayout">
                             {anosDisponiveis.map(ano => {
@@ -839,8 +845,17 @@ export default function RelatoriosFiscaisTemplate({ title, subtitle, tipo, icon,
                     )}
                 </div>
 
-                <div className="mt-16">
-                    <BannerPNTP />
+                <div className="mt-12">
+                    <SobreOsDados
+                        ultimaAtualizacao={(() => {
+                            const timestamps = relatorios
+                                .map((r) => new Date(r.dataPublicacao).getTime())
+                                .filter((t) => !Number.isNaN(t));
+                            return timestamps.length > 0
+                                ? new Date(Math.max(...timestamps)).toLocaleDateString("pt-BR")
+                                : null;
+                        })()}
+                    />
                 </div>
             </div>
 

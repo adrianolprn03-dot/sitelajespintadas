@@ -27,6 +27,7 @@ import TransparencyFilters from "@/components/transparencia/TransparencyFilters"
 import { exportToCSV, exportToJSON, exportToPDF, exportToXLSX } from "@/lib/exportUtils";
 import BannerPNTP from "@/components/transparencia/BannerPNTP";
 import DeclaracaoInexistenciaCard from "@/components/transparencia/DeclaracaoInexistenciaCard";
+import EstadoConsulta from "@/components/transparencia/EstadoConsulta";
 import Image from "next/image";
 
 const CHART_COLORS = ["#1254A3", "#F39A32", "#10B981", "#0284C7", "#8B5CF6", "#F59E0B"];
@@ -98,29 +99,34 @@ const safeParseJson = <T,>(val: any, fallback: T): T => {
 export default function ObrasPublicasPage() {
     const [obras, setObras] = useState<Obra[]>([]);
     const [loading, setLoading] = useState(true);
+    const [erro, setErro] = useState(false);
     const [busca, setBusca] = useState("");
     const [status, setStatus] = useState("");
     const [selectedObra, setSelectedObra] = useState<Obra | null>(null);
     const [abaVisual, setAbaVisual] = useState<"lista" | "graficos">("lista");
 
+    const fetchObras = async () => {
+        setLoading(true);
+        setErro(false);
+        try {
+            const query = new URLSearchParams({
+                query: busca,
+                status
+            });
+            const res = await fetch(`/api/obras?${query.toString()}`, { cache: "no-store" });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+            setObras(data.items || []);
+        } catch (error) {
+            console.error("Erro ao buscar obras:", error);
+            setErro(true);
+        } finally {
+            setLoading(false);
+        }
+    };
+
     useEffect(() => {
-        const fetchObras = async () => {
-            setLoading(true);
-            try {
-                const query = new URLSearchParams({
-                    query: busca,
-                    status
-                });
-                const res = await fetch(`/api/obras?${query.toString()}`);
-                const data = await res.json();
-                setObras(data.items || []);
-            } catch (error) {
-                console.error("Erro ao buscar obras:", error);
-            } finally {
-                setLoading(false);
-            }
-        };
-        fetchObras();
+        void fetchObras();
     }, [busca, status]);
 
     const handleClearFilters = () => {
@@ -217,14 +223,6 @@ export default function ObrasPublicasPage() {
                 variants={containerVariants}
                 className="site-container py-8"
             >
-                <div className="mb-6">
-                    <DeclaracaoInexistenciaCard
-                        modulo="obras_paralisadas"
-                        criterioPntp="10.2"
-                        ocultarSeVazio={true}
-                    />
-                </div>
-
                 {/* Visual Switcher & Exports */}
                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
                     <div className="flex items-center gap-2 bg-white p-1 rounded-xl border border-[#DDE3EA] shadow-sm">
@@ -363,6 +361,17 @@ export default function ObrasPublicasPage() {
                     </div>
                 </motion.div>
 
+                {/* Declaração Oficial aplicável (Obras Paralisadas) imediatamente após os filtros */}
+                <div className="mb-6">
+                    <DeclaracaoInexistenciaCard
+                        modulo="obras_paralisadas"
+                        criterioPntp="10.2"
+                        escopo="Obras Paralisadas"
+                        buscaAtiva={Boolean(busca.trim() || (status && status !== "paralisada"))}
+                        ocultarSeVazio={true}
+                    />
+                </div>
+
                 {/* Conteúdo: Gráficos ou Lista */}
                 {abaVisual === "graficos" ? (
                     <motion.div variants={itemVariants} className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
@@ -414,29 +423,18 @@ export default function ObrasPublicasPage() {
                     <motion.div variants={itemVariants}>
                         <AnimatePresence mode="wait">
                             {loading ? (
-                                <motion.div
-                                    key="loading"
-                                    initial={{ opacity: 0 }}
-                                    animate={{ opacity: 1 }}
-                                    className="bg-white rounded-2xl p-16 text-center border border-[#DDE3EA] shadow-sm"
-                                >
-                                    <FaSpinner className="animate-spin text-3xl text-[#1254A3] mx-auto mb-3" />
-                                    <p className="text-xs font-bold text-[#5B738B] uppercase tracking-wider">Carregando obras públicas...</p>
-                                </motion.div>
+                                <EstadoConsulta tipo="carregando" mensagem="Carregando obras públicas..." />
+                            ) : erro ? (
+                                <EstadoConsulta
+                                    tipo="erro"
+                                    mensagem="Não foi possível carregar a lista de obras públicas."
+                                    onTentarNovamente={() => void fetchObras()}
+                                />
                             ) : obras.length === 0 ? (
-                                <motion.div
-                                    key="empty"
-                                    initial={{ opacity: 0, scale: 0.98 }}
-                                    animate={{ opacity: 1, scale: 1 }}
-                                    className="bg-white rounded-2xl p-16 text-center border border-[#DDE3EA] shadow-sm"
-                                >
-                                    <div className="w-16 h-16 bg-slate-50 text-slate-400 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-sm">
-                                        <FaSearch size={28} />
-                                    </div>
-                                    <h4 className="text-lg font-bold text-[#12304A] mb-1">Sem resultados para a busca</h4>
-                                    <p className="text-xs text-[#5B738B] mb-4">Não encontramos nenhuma obra com os filtros selecionados.</p>
-                                    <button onClick={handleClearFilters} className="px-5 py-2.5 bg-[#1254A3] text-white rounded-xl text-xs font-bold hover:bg-[#0d3f7c] transition-all shadow-sm">Ver Todas as Obras</button>
-                                </motion.div>
+                                <EstadoConsulta
+                                    tipo={busca.trim() !== "" || status !== "" ? "vazio-filtros" : "vazio-periodo"}
+                                    onLimparFiltros={busca.trim() !== "" || status !== "" ? handleClearFilters : undefined}
+                                />
                             ) : (
                                 <div className="grid grid-cols-1 gap-4">
                                     {obras.map((o) => {

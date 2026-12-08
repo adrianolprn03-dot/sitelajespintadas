@@ -6,7 +6,7 @@ import { FaTable, FaInfoCircle, FaCheckCircle, FaUserFriends, FaUserPlus, FaUser
 import { Info, Briefcase, Download, Trash2, Search, Loader2 } from "lucide-react";
 import TransparencyFilters from "@/components/transparencia/TransparencyFilters";
 import { exportToCSV, exportToJSON, exportToPDF, exportToXLSX } from "@/lib/exportUtils";
-import BannerPNTP from "@/components/transparencia/BannerPNTP";
+import SobreOsDados from "@/components/transparencia/SobreOsDados";
 
 type QuadroServidor = {
     id: string;
@@ -96,8 +96,6 @@ export default function QuadroServidoresClient({
                     { label: "Quadro de Pessoal" }
                 ]}
             />
-
-            <BannerPNTP contained />
 
             <div className="site-container py-12">
                 {/* Bento Stats */}
@@ -226,6 +224,11 @@ export default function QuadroServidoresClient({
                         </div>
                     </div>
                 </div>
+
+                <SobreOsDados
+                    fonte="Secretaria Municipal de Administração e Recursos Humanos"
+                    criterio="6.1"
+                />
             </div>
         </div>
     );

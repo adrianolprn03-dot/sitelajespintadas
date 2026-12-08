@@ -1,5 +1,6 @@
 import PageHeader from "@/components/PageHeader";
 import DeclaracaoInexistenciaCard from "@/components/transparencia/DeclaracaoInexistenciaCard";
+import SobreOsDados from "@/components/transparencia/SobreOsDados";
 import { Handshake, Info, FileText, ExternalLink } from "lucide-react";
 import Link from "next/link";
 
@@ -83,6 +84,10 @@ export default function AcordosFirmadosPage() {
                         </div>
                     </div>
                 </div>
+                <SobreOsDados
+                    fonte="Secretaria Municipal de Administração e Gabinete do Prefeito"
+                    criterio="5.3"
+                />
             </div>
         </div>
     );
