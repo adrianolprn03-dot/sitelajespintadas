@@ -96,6 +96,7 @@ const menuCategories: MenuCategory[] = [
     {
         title: "Institucional & Comunicação",
         items: [
+            { label: "Secretarias Municipais", href: "/admin/secretarias", icon: FaBuilding, roles: ["admin", "controladoria", "editor", "integracao", "comunicacao"] },
             { label: "Notícias", href: "/admin/noticias", icon: FaNewspaper, roles: ["admin", "controladoria", "editor", "comunicacao"] },
             { label: "Agenda Eventos", href: "/admin/agenda", icon: FaCalendar, roles: ["admin", "controladoria", "editor", "comunicacao"] },
             { label: "Galeria de Fotos", href: "/admin/galeria", icon: FaImages, roles: ["admin", "controladoria", "editor", "comunicacao"] },
@@ -108,7 +109,7 @@ const menuCategories: MenuCategory[] = [
         title: "Responsáveis e Permissões",
         items: [
             { label: "Responsáveis e Permissões", href: "/admin/usuarios", icon: FaUserShield, roles: ["admin", "controladoria"] },
-            { label: "Configurações do Portal", href: "/admin/configuracoes", icon: FaCog, roles: ["admin", "controladoria"] },
+            { label: "Institucional e Configurações", href: "/admin/configuracoes", icon: FaCog, roles: ["admin", "controladoria"] },
             { label: "Símbolos Oficiais", href: "/admin/configuracoes/simbolos", icon: FaImages, roles: ["admin"] },
         ]
     }

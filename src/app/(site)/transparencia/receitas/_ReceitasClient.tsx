@@ -291,17 +291,15 @@ export default function ReceitasPage() {
                         <div className="flex bg-white p-1 rounded-xl border border-[#DDE3EA] w-full sm:w-auto">
                             <button
                                 onClick={() => setAba("tabela")}
-                                className={`flex items-center justify-center gap-2 px-5 py-2 rounded-lg text-xs font-bold transition-all ${
-                                    aba === "tabela" ? "bg-[#1254A3] text-white shadow-sm" : "text-[#5B738B] hover:text-[#1254A3]"
-                                }`}
+                                className={`flex items-center justify-center gap-2 px-5 py-2 rounded-lg text-xs font-bold transition-all ${aba === "tabela" ? "bg-[#1254A3] text-white shadow-sm" : "text-[#5B738B] hover:text-[#1254A3]"
+                                    }`}
                             >
                                 <FaTable size={13} /> Visão em Tabela
                             </button>
                             <button
                                 onClick={() => setAba("grafico")}
-                                className={`flex items-center justify-center gap-2 px-5 py-2 rounded-lg text-xs font-bold transition-all ${
-                                    aba === "grafico" ? "bg-[#1254A3] text-white shadow-sm" : "text-[#5B738B] hover:text-[#1254A3]"
-                                }`}
+                                className={`flex items-center justify-center gap-2 px-5 py-2 rounded-lg text-xs font-bold transition-all ${aba === "grafico" ? "bg-[#1254A3] text-white shadow-sm" : "text-[#5B738B] hover:text-[#1254A3]"
+                                    }`}
                             >
                                 <FaChartLine size={13} /> Gráficos nos Resultados
                             </button>

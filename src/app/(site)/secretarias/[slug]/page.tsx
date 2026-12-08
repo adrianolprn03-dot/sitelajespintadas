@@ -54,6 +54,7 @@ export default async function SecretariaDetalhesPage({
         ? {
               ...fallbackOficial,
               ...dbSecretaria,
+              cargo: dbSecretaria.contato || fallbackOficial?.cargo || "Secretário(a) Municipal Responsável",
               secretario: dbSecretaria.secretario || fallbackOficial?.secretario,
               email: dbSecretaria.email || fallbackOficial?.email || MUNICIPIO.email,
               telefone: dbSecretaria.telefone || fallbackOficial?.telefone || MUNICIPIO.telefone,
@@ -88,11 +89,25 @@ export default async function SecretariaDetalhesPage({
     }
 
     const IconHeader = getSecretariaIcon(secretaria.nome);
-    const outrasSecretarias = SECRETARIAS_OFICIAIS.filter(
-        (s) => s.slug !== secretaria.slug
-    ).slice(0, 6);
+    let outrasSecretarias: { slug: string; nome: string }[] = [];
+    try {
+        const dbOutras = await prisma.secretaria.findMany({
+            where: { ativa: true, slug: { not: secretaria.slug } },
+            orderBy: { ordem: "asc" },
+            select: { slug: true, nome: true },
+            take: 6,
+        });
+        outrasSecretarias = dbOutras;
+    } catch {
+        outrasSecretarias = [];
+    }
+    if (outrasSecretarias.length === 0) {
+        outrasSecretarias = SECRETARIAS_OFICIAIS.filter(
+            (s) => s.slug !== secretaria.slug
+        ).slice(0, 6);
+    }
 
-    const dataRef = (secretaria as any).atualizadoEm || (secretaria as any).criadoEm;
+    const dataRef = (secretaria as any).dataUltimaConferencia || (secretaria as any).atualizadoEm || (secretaria as any).criadoEm;
     const dataFormatada = dataRef
         ? new Date(dataRef).toLocaleDateString("pt-BR")
         : new Date().toLocaleDateString("pt-BR");
@@ -136,6 +151,12 @@ export default async function SecretariaDetalhesPage({
                             <p className="text-[#526B84] text-sm sm:text-base leading-relaxed">
                                 {secretaria.descricao}
                             </p>
+                            {(secretaria as any).normaCriacao && (
+                                <p className="mt-4 pt-4 border-t border-slate-100 text-xs text-[#526B84]">
+                                    <strong className="text-[#0F2942]">Norma de criação:</strong>{" "}
+                                    {(secretaria as any).normaCriacao}
+                                </p>
+                            )}
                         </section>
 
                         {/* Titular da Pasta / Estrutura de Gestão */}
@@ -147,8 +168,16 @@ export default async function SecretariaDetalhesPage({
                                 Titular da Pasta
                             </h2>
                             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5 bg-[#F4F7FB] p-5 rounded-2xl border border-[#DCE4EE]">
-                                <div className="w-16 h-16 bg-gradient-to-br from-[#0072CE] to-[#003B73] rounded-2xl shadow-md flex items-center justify-center text-[#FACC15] shrink-0 ring-2 ring-[#FACC15]">
-                                    <FaUserTie size={28} />
+                                <div className="w-16 h-16 bg-gradient-to-br from-[#0072CE] to-[#003B73] rounded-2xl shadow-md flex items-center justify-center text-[#FACC15] shrink-0 ring-2 ring-[#FACC15] overflow-hidden">
+                                    {(secretaria as any).imagem ? (
+                                        <img
+                                            src={(secretaria as any).imagem}
+                                            alt={secretaria.secretario || secretaria.nome}
+                                            className="w-full h-full object-cover"
+                                        />
+                                    ) : (
+                                        <FaUserTie size={28} />
+                                    )}
                                 </div>
                                 <div>
                                     <span className="text-[10px] font-extrabold text-[#0072CE] uppercase tracking-widest block mb-0.5">
@@ -160,6 +189,11 @@ export default async function SecretariaDetalhesPage({
                                     <p className="text-[#526B84] text-xs sm:text-sm mt-1 leading-relaxed">
                                         Responsável pela direção superior da pasta, coordenação técnica das equipes e execução das políticas públicas no município de {MUNICIPIO.nome}/{MUNICIPIO.uf}.
                                     </p>
+                                    {(secretaria as any).atoNomeacaoSecretario && (
+                                        <p className="text-xs font-semibold text-[#0F2942] mt-2">
+                                            Ato de nomeação: {(secretaria as any).atoNomeacaoSecretario}
+                                        </p>
+                                    )}
                                 </div>
                             </div>
                         </section>
