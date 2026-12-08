@@ -137,7 +137,7 @@ export default function PublicacoesPage() {
                 ]}
             />
 
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+            <div className="site-container py-8">
                 <TransparencyFilters
                     searchValue={busca}
                     onSearch={setBusca}

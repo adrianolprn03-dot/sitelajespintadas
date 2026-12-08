@@ -93,7 +93,7 @@ export default async function Footer() {
             {/* Filete Superior com as 4 Cores Oficiais do Brasão de Lajes Pintadas */}
             <div className="h-1.5 w-full heraldic-stripe" />
 
-            <div className="max-w-[1280px] mx-auto px-4 sm:px-6 pt-14 pb-10">
+            <div className="site-container pt-14 pb-10">
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 mb-10">
                     {/* Coluna Institucional com Brasão Colorido Oficial e Logo */}
                     <div className="lg:col-span-2 space-y-4">
@@ -212,8 +212,8 @@ export default async function Footer() {
             </div>
 
             {/* Faixa Inferior Institucional com a Logo Oficial da Prefeitura de Lajes Pintadas/RN */}
-            <div className="bg-[#021226] py-4 px-4 sm:px-6 border-t border-white/10">
-                <div className="max-w-[1280px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-white/80">
+            <div className="bg-[#021226] py-4 border-t border-white/10">
+                <div className="site-container flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-white/80">
                     <div className="flex items-center gap-3">
                         <img
                             src="/images/logo-lajes-pintadas-new.png"

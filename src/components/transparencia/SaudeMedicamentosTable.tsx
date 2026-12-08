@@ -104,7 +104,7 @@ export default function SaudeMedicamentosTable({ medicamentos }: { medicamentos:
                             <th className="px-8 py-6 text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">
                                 Disponibilidade
                             </th>
-                            <th className="px-8 py-6 text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] text-right">
+                            <th className="px-8 py-6 text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] text-left">
                                 Observações / Local
                             </th>
                         </tr>
@@ -121,7 +121,7 @@ export default function SaudeMedicamentosTable({ medicamentos }: { medicamentos:
                                 const comp = item.tipoComponente || "Básico (CBAF)";
                                 const isCeaf = comp === "Especializado (CEAF)";
                                 return (
-                                    <tr key={item.id} className="hover:bg-blue-50/30 transition-colors group">
+                                    <tr key={item.id} className="hover:bg-blue-50/30 transition-colors group align-top">
                                         <td className="px-8 py-6">
                                             <div className="flex items-start gap-4">
                                                 <div className="w-10 h-10 bg-blue-50 text-blue-500 rounded-xl flex items-center justify-center font-bold text-lg group-hover:bg-white group-hover:shadow-md transition-all shrink-0">
@@ -169,7 +169,7 @@ export default function SaudeMedicamentosTable({ medicamentos }: { medicamentos:
                                                 </div>
                                             )}
                                         </td>
-                                        <td className="px-8 py-6 text-right max-w-xs">
+                                        <td className="px-8 py-6 text-left min-w-[220px]">
                                             {item.unidadeSaude && (
                                                 <div className="text-[10px] font-black text-gray-700 uppercase">
                                                     {item.unidadeSaude}

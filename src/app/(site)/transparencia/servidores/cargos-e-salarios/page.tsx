@@ -36,7 +36,7 @@ export default function CargosSalariosPage() {
                 ]}
             />
 
-            <div className="max-w-[1240px] mx-auto px-6 py-12 -mt-16 relative z-30">
+            <div className="site-container py-12 -mt-16 relative z-30">
                 <div className="grid grid-cols-1 gap-8">
                     {tabelas.map((tab, idx) => (
                         <div key={idx} className="bg-white rounded-2xl shadow-xl shadow-blue-900/5 border border-white overflow-hidden">
@@ -52,17 +52,17 @@ export default function CargosSalariosPage() {
                                 <table className="w-full text-left">
                                     <thead>
                                         <tr className="bg-gray-50 text-[9px] font-black text-gray-400 uppercase tracking-widest border-b border-gray-100">
-                                            <th className="px-6 py-3">Cargo / Função</th>
-                                            <th className="px-6 py-3">Nível</th>
-                                            <th className="px-6 py-3 text-right">Vencimento Base</th>
+                                            <th className="px-6 py-3 text-left">Cargo / Função</th>
+                                            <th className="px-6 py-3 text-left">Nível</th>
+                                            <th className="px-6 py-3 text-right whitespace-nowrap">Vencimento Base</th>
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-gray-100">
                                         {tab.itens.map((item, iIdx) => (
-                                            <tr key={iIdx} className="hover:bg-gray-50 transition-colors">
+                                            <tr key={iIdx} className="hover:bg-gray-50 transition-colors align-top">
                                                 <td className="px-6 py-3.5 font-bold text-gray-700 text-xs uppercase tracking-tight">{item.cargo}</td>
                                                 <td className="px-6 py-3.5 text-[10px] font-black text-blue-600">{item.nivel}</td>
-                                                <td className="px-6 py-3.5 text-right font-black text-gray-800 text-xs">
+                                                <td className="px-6 py-3.5 text-right whitespace-nowrap tabular-nums font-black text-gray-800 text-xs">
                                                     {item.valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
                                                 </td>
                                             </tr>
@@ -90,9 +90,9 @@ export default function CargosSalariosPage() {
 
             {/* Rodapé Informativo */}
             <div className="mt-20 pb-24 border-t border-slate-100 pt-16">
-                <BannerPNTP />
+                <BannerPNTP contained />
                 
-                <div className="max-w-7xl mx-auto px-6 mt-16 text-center">
+                <div className="site-container mt-16 text-center">
                     <p className="text-slate-400 text-[10px] font-black uppercase tracking-[0.4em]">Lei de Responsabilidade Fiscal • Município de Lajes Pintadas</p>
                     <div className="w-12 h-1 bg-indigo-500/20 mx-auto rounded-full mt-4" />
                 </div>

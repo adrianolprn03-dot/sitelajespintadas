@@ -41,7 +41,7 @@ export default function AgendaSection() {
 
     return (
         <section className="py-24 bg-white border-b border-gray-50" aria-labelledby="agenda-titulo">
-            <div className="max-w-[1300px] mx-auto px-6">
+            <div className="site-container">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-16 items-start">
                     
                     {/* AGENDA LIST */}

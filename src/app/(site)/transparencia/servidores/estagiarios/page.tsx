@@ -110,7 +110,7 @@ export default function EstagiariosPage() {
                 ]}
             />
 
-            <div className="max-w-7xl mx-auto px-6 py-12 -mt-10 relative z-30">
+            <div className="site-container py-12 -mt-10 relative z-30">
                 <TransparencyFilters
                     searchValue={busca}
                     onSearch={setBusca}
@@ -189,10 +189,10 @@ export default function EstagiariosPage() {
                         <table className="w-full text-left" aria-label="Tabela de estagiários">
                             <thead>
                                 <tr className="bg-gray-50/50 text-[9px] font-black text-gray-400 uppercase tracking-widest border-b border-gray-100">
-                                    <th className="px-6 py-4">Nome</th>
-                                    <th className="px-6 py-4">Secretaria/Setor</th>
-                                    <th className="px-6 py-4 text-right">Bolsa Bruta</th>
-                                    <th className="px-6 py-4 text-right">Bolsa Líquida</th>
+                                    <th className="px-6 py-4 text-left">Nome</th>
+                                    <th className="px-6 py-4 text-left">Secretaria/Setor</th>
+                                    <th className="px-6 py-4 text-right whitespace-nowrap">Bolsa Bruta</th>
+                                    <th className="px-6 py-4 text-right whitespace-nowrap">Bolsa Líquida</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-gray-50">
@@ -204,7 +204,7 @@ export default function EstagiariosPage() {
                                     </tr>
                                 ) : (
                                     filtrados.map((s: Servidor) => (
-                                        <tr key={s.id} className="hover:bg-pink-50/30 transition-all group">
+                                        <tr key={s.id} className="hover:bg-pink-50/30 transition-all group align-top">
                                             <td className="px-6 py-4">
                                                 <div className="font-black text-gray-800 text-[11px] group-hover:text-pink-700 transition-colors uppercase tracking-tight">{s.nome}</div>
                                                 <div className="text-[9px] font-bold text-gray-400 uppercase tracking-wider opacity-80">{s.cargo}</div>
@@ -214,10 +214,10 @@ export default function EstagiariosPage() {
                                                     <FaBuilding size={9} className="text-gray-400" /> {s.secretaria}
                                                 </div>
                                             </td>
-                                            <td className="px-6 py-4 text-right font-black text-gray-800 text-[11px]">
+                                            <td className="px-6 py-4 text-right whitespace-nowrap tabular-nums font-black text-gray-800 text-[11px]">
                                                 {fmt(s.totalBruto)}
                                             </td>
-                                            <td className="px-6 py-4 text-right">
+                                            <td className="px-6 py-4 text-right whitespace-nowrap tabular-nums">
                                                 <span className="font-black text-emerald-600 text-[11px] bg-emerald-50 px-2 py-1 rounded-lg border border-emerald-100 shadow-sm">
                                                     {fmt(s.totalLiquido)}
                                                 </span>
@@ -230,8 +230,8 @@ export default function EstagiariosPage() {
                                 <tfoot>
                                     <tr className="bg-gray-900 border-t-2 border-gray-800 text-white">
                                         <td colSpan={2} className="px-6 py-4 text-[9px] font-black uppercase tracking-[0.2em] text-gray-400">Total Consolidados (Filtro)</td>
-                                        <td className="px-6 py-4 text-right font-black text-base text-pink-400">{fmt(totalBruto)}</td>
-                                        <td className="px-6 py-4 text-right font-black text-base text-emerald-400">
+                                        <td className="px-6 py-4 text-right whitespace-nowrap tabular-nums font-black text-base text-pink-400">{fmt(totalBruto)}</td>
+                                        <td className="px-6 py-4 text-right whitespace-nowrap tabular-nums font-black text-base text-emerald-400">
                                             {fmt(totalLiquido)}
                                         </td>
                                     </tr>

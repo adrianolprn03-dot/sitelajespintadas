@@ -153,7 +153,7 @@ export default function NoticiasPage() {
                 ]}
             />
 
-            <div className="max-w-[1280px] mx-auto px-4 sm:px-6 py-10">
+            <div className="site-container py-10">
                 {/* 1. HERO MAGAZINE SECTION (Apenas página 1 sem filtros) */}
                 {showHero && heroDestaque && (
                     <section className="mb-14" aria-label="Notícia em destaque">

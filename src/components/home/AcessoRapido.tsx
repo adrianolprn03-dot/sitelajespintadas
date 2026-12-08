@@ -58,7 +58,7 @@ export default async function AcessoRapido() {
             <div className="absolute top-0 left-1/4 w-64 h-64 rounded-full bg-primary-500/10 blur-3xl pointer-events-none" />
             <div className="absolute bottom-0 right-1/4 w-80 h-80 rounded-full bg-secondary-400/10 blur-3xl pointer-events-none" />
 
-            <div className="max-w-[1240px] mx-auto px-6 text-center relative z-10">
+            <div className="site-container text-center relative z-10">
                 <div className="flex flex-col items-center mb-14">
                     <div className="flex items-center gap-3 mb-4">
                         <div className="w-6 h-0.5 bg-secondary-400/60 rounded-full" />

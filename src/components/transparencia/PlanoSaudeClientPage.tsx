@@ -104,7 +104,7 @@ export default function PlanoSaudeClientPage({ categoriaInicial = "todos" }: { c
     };
 
     return (
-        <div className="max-w-[1240px] mx-auto px-6 py-12 space-y-10 font-['Montserrat',sans-serif]">
+        <div className="site-container py-12 space-y-10 font-['Montserrat',sans-serif]">
             {/* Banner Informativo PNTP 2026 */}
             <div className="bg-gradient-to-r from-[#002241] via-[#003366] to-[#01b0ef] rounded-[2.5rem] p-8 md:p-12 text-white shadow-2xl relative overflow-hidden">
                 <div className="absolute right-0 top-0 w-96 h-96 bg-white/5 rounded-full blur-3xl -mr-20 -mt-20 pointer-events-none" />

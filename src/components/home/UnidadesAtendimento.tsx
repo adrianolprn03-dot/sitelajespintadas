@@ -59,7 +59,7 @@ const unidades = [
 export default function UnidadesAtendimento() {
     return (
         <section className="bg-section-light py-20 border-t border-gray-100" aria-labelledby="unidades-titulo">
-            <div className="max-w-[1200px] mx-auto px-6">
+            <div className="site-container">
                 <div className="flex flex-col items-center mb-14 text-center">
                     <div className="flex items-center gap-3 mb-4">
                         <div className="w-6 h-0.5 bg-secondary-400 rounded-full" />

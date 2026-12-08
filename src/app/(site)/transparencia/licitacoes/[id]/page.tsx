@@ -62,7 +62,7 @@ export default async function LicitacaoDetalhePage({ params }: { params: { id: s
                 ]}
             />
 
-            <main className="max-w-6xl mx-auto px-4 sm:px-6 -mt-10 relative z-30 space-y-6">
+            <main className="site-container -mt-10 relative z-30 space-y-6">
                 <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-6">
                     <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
                         <Link href="/transparencia/licitacoes" className="inline-flex items-center gap-2 text-xs font-bold text-slate-600 hover:text-[#01b0ef]">
@@ -218,22 +218,22 @@ export default async function LicitacaoDetalhePage({ params }: { params: { id: s
                             <table className="w-full text-left text-xs">
                                 <thead>
                                     <tr className="border-b border-slate-200 text-slate-500 uppercase text-[10px]">
-                                        <th className="py-2 pr-4">Item</th>
-                                        <th className="py-2 pr-4">Descrição</th>
-                                        <th className="py-2 pr-4">Qtd / Unid</th>
-                                        <th className="py-2 pr-4">Estimado</th>
-                                        <th className="py-2">Resultado / Fornecedor</th>
+                                        <th className="py-2 pr-4 text-left">Item</th>
+                                        <th className="py-2 pr-4 text-left min-w-[260px]">Descrição</th>
+                                        <th className="py-2 pr-4 text-right whitespace-nowrap">Qtd / Unid</th>
+                                        <th className="py-2 pr-4 text-right whitespace-nowrap">Estimado</th>
+                                        <th className="py-2 text-left">Resultado / Fornecedor</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-100">
                                     {lic.itens.map((it) => {
                                         const res = lic.resultados.filter((r) => r.numeroItem === it.numeroItem);
                                         return (
-                                            <tr key={it.id}>
-                                                <td className="py-3 pr-4 font-bold">{it.numeroItem}</td>
-                                                <td className="py-3 pr-4 max-w-md">{it.descricao}</td>
-                                                <td className="py-3 pr-4">{it.quantidade ?? "—"} {it.unidadeMedida || ""}</td>
-                                                <td className="py-3 pr-4 font-semibold">{fmtMoeda(it.valorTotal)}</td>
+                                            <tr key={it.id} className="align-top">
+                                                <td className="py-3 pr-4 font-bold tabular-nums">{it.numeroItem}</td>
+                                                <td className="py-3 pr-4 min-w-[260px]">{it.descricao}</td>
+                                                <td className="py-3 pr-4 text-right whitespace-nowrap tabular-nums">{it.quantidade ?? "—"} {it.unidadeMedida || ""}</td>
+                                                <td className="py-3 pr-4 text-right whitespace-nowrap tabular-nums font-semibold">{fmtMoeda(it.valorTotal)}</td>
                                                 <td className="py-3">
                                                     {res.length === 0 ? (
                                                         <span className="text-slate-400">Sem resultado homologado</span>

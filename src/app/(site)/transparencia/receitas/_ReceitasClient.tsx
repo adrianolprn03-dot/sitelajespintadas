@@ -178,7 +178,7 @@ export default function ReceitasPage() {
                 initial="hidden"
                 animate="visible"
                 variants={containerVariants}
-                className="max-w-[1240px] mx-auto px-6 py-10 relative z-30"
+                className="site-container py-10 relative z-30"
             >
                 <div className="mb-8">
                     <DataAtualizacao
@@ -338,17 +338,17 @@ export default function ReceitasPage() {
                                             <table className="w-full text-left text-xs">
                                                 <thead className="bg-slate-50 text-slate-500 uppercase font-bold border-b border-slate-100">
                                                     <tr>
-                                                        <th className="px-6 py-4">Natureza / Fonte da Receita</th>
-                                                        <th className="px-6 py-4">Categoria / Fonte</th>
-                                                        <th className="px-6 py-4 text-center">Competência</th>
-                                                        <th className="px-6 py-4 text-right">Previsto</th>
-                                                        <th className="px-6 py-4 text-right">Arrecadado</th>
+                                                        <th className="px-6 py-4 text-left min-w-[240px]">Natureza / Fonte da Receita</th>
+                                                        <th className="px-6 py-4 text-left">Categoria / Fonte</th>
+                                                        <th className="px-6 py-4 text-center whitespace-nowrap">Competência</th>
+                                                        <th className="px-6 py-4 text-right whitespace-nowrap">Previsto</th>
+                                                        <th className="px-6 py-4 text-right whitespace-nowrap">Arrecadado</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody className="divide-y divide-slate-100">
                                                     {receitas.map((r) => (
-                                                        <tr key={r.id} className="hover:bg-emerald-50/30">
-                                                            <td className="px-6 py-4">
+                                                        <tr key={r.id} className="hover:bg-emerald-50/30 align-top">
+                                                            <td className="px-6 py-4 min-w-[240px]">
                                                                 <div className="font-bold text-slate-900">{r.descricao}</div>
                                                                 {r.naturezaCodigo && (
                                                                     <div className="text-[11px] font-mono text-slate-500">
@@ -366,15 +366,15 @@ export default function ReceitasPage() {
                                                                     </div>
                                                                 )}
                                                             </td>
-                                                            <td className="px-6 py-4 text-center font-bold text-slate-700">
+                                                            <td className="px-6 py-4 text-center whitespace-nowrap tabular-nums font-bold text-slate-700">
                                                                 {mesesAbrev[r.mes - 1]} / {r.ano}
                                                             </td>
-                                                            <td className="px-6 py-4 text-right font-medium text-slate-600">
+                                                            <td className="px-6 py-4 text-right whitespace-nowrap tabular-nums font-medium text-slate-600">
                                                                 {r.valorPrevisto !== null && r.valorPrevisto !== undefined
                                                                     ? fmt(r.valorPrevisto)
                                                                     : "-"}
                                                             </td>
-                                                            <td className="px-6 py-4 text-right font-black text-emerald-700 text-sm">
+                                                            <td className="px-6 py-4 text-right whitespace-nowrap tabular-nums font-black text-emerald-700 text-sm">
                                                                 {fmt(r.valorArrecadado ?? r.valor)}
                                                             </td>
                                                         </tr>
@@ -385,10 +385,10 @@ export default function ReceitasPage() {
                                                         <td colSpan={3} className="px-6 py-5 uppercase text-xs">
                                                             Consolidado do Período Filtrado
                                                         </td>
-                                                        <td className="px-6 py-5 text-right text-slate-300">
+                                                        <td className="px-6 py-5 text-right whitespace-nowrap tabular-nums text-slate-300">
                                                             {totalPrevisto > 0 ? fmt(totalPrevisto) : "-"}
                                                         </td>
-                                                        <td className="px-6 py-5 text-right text-lg font-black text-emerald-400">
+                                                        <td className="px-6 py-5 text-right whitespace-nowrap tabular-nums text-lg font-black text-emerald-400">
                                                             {fmt(totalArrecadado)}
                                                         </td>
                                                     </tr>

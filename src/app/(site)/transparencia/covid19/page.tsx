@@ -77,7 +77,7 @@ export default function Covid19Page() {
                 ]}
             />
 
-            <div className="max-w-[1240px] mx-auto px-6 py-12">
+            <div className="site-container py-12">
                 {/* Aviso */}
                 <div className="bg-red-50 border border-red-200 rounded-[2rem] p-6 mb-10 flex items-start gap-4">
                     <FaInfoCircle className="text-red-500 mt-1 shrink-0" size={20} />
@@ -156,15 +156,15 @@ export default function Covid19Page() {
                         <table className="w-full text-left">
                             <thead>
                                 <tr className="bg-gray-50/50 border-b border-gray-100 text-[10px] font-black text-gray-400 uppercase tracking-widest">
-                                    <th className="px-8 py-5">Ato Normativo</th>
-                                    <th className="px-8 py-5">Descrição</th>
-                                    <th className="px-8 py-5">Publicação</th>
+                                    <th className="px-8 py-5 text-left">Ato Normativo</th>
+                                    <th className="px-8 py-5 text-left min-w-[240px]">Descrição</th>
+                                    <th className="px-8 py-5 text-left whitespace-nowrap">Publicação</th>
                                     <th className="px-8 py-5 text-center">Acesso</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-gray-50">
                                 {DECRETOS.map((d, i) => (
-                                    <tr key={i} className="hover:bg-red-50/20 transition-colors group">
+                                    <tr key={i} className="hover:bg-red-50/20 transition-colors group align-top">
                                         <td className="px-8 py-5">
                                             <div className="flex items-center gap-3">
                                                 <div className="w-8 h-8 bg-red-50 text-red-500 rounded-xl flex items-center justify-center shrink-0">
@@ -173,8 +173,8 @@ export default function Covid19Page() {
                                                 <span className="font-black text-gray-800 text-sm group-hover:text-red-600 transition-colors">{d.numero}</span>
                                             </div>
                                         </td>
-                                        <td className="px-8 py-5 text-sm text-gray-500 font-medium max-w-xs">{d.descricao}</td>
-                                        <td className="px-8 py-5 text-[10px] font-bold text-gray-400">
+                                        <td className="px-8 py-5 text-sm text-gray-500 font-medium min-w-[240px]">{d.descricao}</td>
+                                        <td className="px-8 py-5 text-[10px] font-bold text-gray-400 whitespace-nowrap tabular-nums">
                                             {new Date(d.data).toLocaleDateString("pt-BR")}
                                         </td>
                                         <td className="px-8 py-5 text-center">

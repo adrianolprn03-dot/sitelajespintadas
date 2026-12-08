@@ -53,7 +53,7 @@ export default async function ServicosRapidos() {
 
     return (
         <section className="pb-24 bg-transparent relative z-20 -mt-36 md:-mt-52" id="servicos" aria-labelledby="servicos-titulo">
-            <div className="max-w-[1240px] mx-auto px-6">
+            <div className="site-container">
 
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8">

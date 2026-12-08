@@ -111,7 +111,7 @@ export default async function SecretariaDetalhesPage({
                 ]}
             />
 
-            <div className="max-w-[1280px] mx-auto px-4 sm:px-6 py-12 pb-20">
+            <div className="site-container py-12 pb-20">
                 <div className="mb-6">
                     <Link
                         href="/secretarias"

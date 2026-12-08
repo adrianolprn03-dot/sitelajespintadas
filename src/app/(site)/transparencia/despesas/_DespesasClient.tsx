@@ -224,7 +224,7 @@ export default function DespesasPage() {
                 initial="hidden"
                 animate="visible"
                 variants={containerVariants}
-                className="max-w-[1240px] mx-auto px-6 py-10 relative z-30"
+                className="site-container py-10 relative z-30"
             >
                 <div className="mb-8">
                     <DataAtualizacao
@@ -487,19 +487,19 @@ export default function DespesasPage() {
                                 <table className="w-full text-left text-xs">
                                     <thead className="bg-[#F8FAFC] text-[#5B738B] uppercase font-bold border-b border-[#DDE3EA]">
                                         <tr>
-                                            <th className="px-6 py-4">Empenho / Competência</th>
-                                            <th className="px-6 py-4">Objeto / Classificação</th>
-                                            <th className="px-6 py-4">Unidade Gestora</th>
-                                            <th className="px-6 py-4">Credor / Favorecido</th>
-                                            <th className="px-6 py-4 text-right">Empenhado</th>
-                                            <th className="px-6 py-4 text-right">Liquidado</th>
-                                            <th className="px-6 py-4 text-right">Pago</th>
+                                            <th className="px-6 py-4 text-left">Empenho / Competência</th>
+                                            <th className="px-6 py-4 text-left min-w-[260px]">Objeto / Classificação</th>
+                                            <th className="px-6 py-4 text-left">Unidade Gestora</th>
+                                            <th className="px-6 py-4 text-left">Credor / Favorecido</th>
+                                            <th className="px-6 py-4 text-right whitespace-nowrap">Empenhado</th>
+                                            <th className="px-6 py-4 text-right whitespace-nowrap">Liquidado</th>
+                                            <th className="px-6 py-4 text-right whitespace-nowrap">Pago</th>
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-[#DDE3EA]">
                                         {despesas.map((d) => (
-                                            <tr key={d.id} className="hover:bg-[#EEF4FB]/50 transition-colors">
-                                                <td className="px-6 py-4 whitespace-nowrap">
+                                            <tr key={d.id} className="hover:bg-[#EEF4FB]/50 transition-colors align-top">
+                                                <td className="px-6 py-4 whitespace-nowrap tabular-nums">
                                                     <div className="font-black text-[#1254A3]">
                                                         {d.numeroEmpenho ? `Emp. ${d.numeroEmpenho}` : `${mesesLabels[d.mes - 1]} / ${d.ano}`}
                                                     </div>
@@ -507,7 +507,7 @@ export default function DespesasPage() {
                                                         {mesesLabels[d.mes - 1]} / {d.ano}
                                                     </div>
                                                 </td>
-                                                <td className="px-6 py-4 max-w-md">
+                                                <td className="px-6 py-4 min-w-[260px]">
                                                     <div className="font-bold text-[#12304A]">{d.descricao}</div>
                                                     <div className="flex flex-wrap items-center gap-2 mt-1">
                                                         <span className="px-2 py-0.5 rounded bg-amber-50 text-amber-700 text-[10px] font-bold uppercase border border-amber-100">
@@ -531,15 +531,15 @@ export default function DespesasPage() {
                                                         </div>
                                                     )}
                                                 </td>
-                                                <td className="px-6 py-4 text-right font-bold text-[#12304A] whitespace-nowrap">
+                                                <td className="px-6 py-4 text-right font-bold text-[#12304A] whitespace-nowrap tabular-nums">
                                                     {fmt(d.valorEmpenhado ?? d.valor)}
                                                 </td>
-                                                <td className="px-6 py-4 text-right font-semibold text-[#1254A3] whitespace-nowrap">
+                                                <td className="px-6 py-4 text-right font-semibold text-[#1254A3] whitespace-nowrap tabular-nums">
                                                     {d.valorLiquidado !== null && d.valorLiquidado !== undefined
                                                         ? fmt(d.valorLiquidado)
                                                         : fmt(d.valor)}
                                                 </td>
-                                                <td className="px-6 py-4 text-right font-black text-emerald-700 whitespace-nowrap">
+                                                <td className="px-6 py-4 text-right font-black text-emerald-700 whitespace-nowrap tabular-nums">
                                                     {d.valorPago !== null && d.valorPago !== undefined
                                                         ? fmt(d.valorPago)
                                                         : fmt(d.valor)}
@@ -552,9 +552,9 @@ export default function DespesasPage() {
                                             <td colSpan={4} className="px-6 py-5 uppercase text-xs">
                                                 Montante Consolidado no Período Filtrado
                                             </td>
-                                            <td className="px-6 py-5 text-right">{fmt(totalEmpenhado)}</td>
-                                            <td className="px-6 py-5 text-right text-blue-200">{fmt(totalLiquidado)}</td>
-                                            <td className="px-6 py-5 text-right text-emerald-300">{fmt(totalPago)}</td>
+                                            <td className="px-6 py-5 text-right whitespace-nowrap tabular-nums">{fmt(totalEmpenhado)}</td>
+                                            <td className="px-6 py-5 text-right whitespace-nowrap tabular-nums text-blue-200">{fmt(totalLiquidado)}</td>
+                                            <td className="px-6 py-5 text-right whitespace-nowrap tabular-nums text-emerald-300">{fmt(totalPago)}</td>
                                         </tr>
                                     </tfoot>
                                 </table>

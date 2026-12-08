@@ -33,7 +33,7 @@ export default function ContatoRapido() {
 
     return (
         <section className="py-24 bg-gray-50/30" aria-labelledby="contato-titulo">
-            <div className="max-w-[1300px] mx-auto px-4 lg:px-6">
+            <div className="site-container">
                 
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-16 items-start">
                     

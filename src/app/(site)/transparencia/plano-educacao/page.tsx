@@ -51,12 +51,13 @@ export default async function PlanoEducacaoPage() {
                 ]}
             />
 
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-10 space-y-10">
+            <div className="site-container pt-10 space-y-10">
                 <PlanoEducacaoClientPage initialDocs={docs} />
             </div>
 
             <div className="mt-14">
                 <BannerPNTP
+                    contained
                     criterio="19.1"
                     requisito="Divulgação do Plano Municipal de Educação e do respectivo relatório de resultados com série histórica e pesquisa"
                     status="Em Conformidade PNTP 2026"

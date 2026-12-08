@@ -53,7 +53,7 @@ export default async function DividaAtivaPage() {
                 ]}
             />
 
-            <div className="max-w-5xl mx-auto px-6 py-16 space-y-12">
+            <div className="site-container py-16 space-y-12">
                 {/* Declaração Oficial de Inexistência de Inscritos em Dívida Ativa - PNTP 2026 */}
                 <DeclaracaoInexistenciaCard
                     modulo="divida_ativa"

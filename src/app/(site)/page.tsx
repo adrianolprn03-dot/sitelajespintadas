@@ -190,7 +190,7 @@ export default async function Home() {
             {/* =====================================================================
                 3. ACONTECE EM LAJES PINTADAS (MURAL OFICIAL DE NOTÍCIAS)
                ===================================================================== */}
-            <section className="max-w-[1280px] mx-auto px-4 sm:px-6">
+            <section className="site-container">
                 <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7">
                     <div>
                         <span className="inline-block text-xs font-extrabold uppercase tracking-wider text-[#0072CE] mb-1">
@@ -264,7 +264,7 @@ export default async function Home() {
             {/* =====================================================================
                 4. PUBLICAÇÕES OFICIAIS (DESIGN SYSTEM CONFORME PRANCHA APROVADA)
                ===================================================================== */}
-            <section className="max-w-[1280px] mx-auto px-4 sm:px-6">
+            <section className="site-container">
                 <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7">
                     <div>
                         <span className="inline-block text-xs font-extrabold uppercase tracking-wider text-[#0072CE] mb-1">
@@ -419,7 +419,7 @@ export default async function Home() {
             {/* =====================================================================
                 5. NOSSA TERRA, SÍMBOLOS OFICIAIS & SECRETARIAS MUNICIPAIS (AZUL E AMARELO)
                ===================================================================== */}
-            <section className="max-w-[1280px] mx-auto px-4 sm:px-6">
+            <section className="site-container">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
                     {/* Card Esquerdo (5 colunas): Identidade e Símbolos de Lajes Pintadas */}
                     <div className="lg:col-span-5 bg-white rounded-[26px] border border-[#DCE4EE] p-6 sm:p-8 shadow-gov flex flex-col justify-between relative overflow-hidden">

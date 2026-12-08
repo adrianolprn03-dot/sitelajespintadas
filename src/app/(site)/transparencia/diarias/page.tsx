@@ -208,7 +208,7 @@ export default function DiariasPage() {
                 initial="hidden"
                 animate="visible"
                 variants={containerVariants}
-                className="max-w-[1240px] mx-auto px-6 py-10 relative z-30"
+                className="site-container py-10 relative z-30"
             >
                 {/* Summary Section - Padrão Novo Modelo */}
                 <motion.div variants={itemVariants} className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-10 items-stretch">
@@ -474,12 +474,12 @@ export default function DiariasPage() {
                                     <table className="w-full text-left border-collapse">
                                         <thead>
                                             <tr className="bg-[#F5F7FA] border-b border-[#DDE3EA]">
-                                                <th className="px-6 py-4 text-xs font-bold text-[#5B738B] uppercase tracking-wider">Servidor / Cargo / Unidade</th>
-                                                <th className="px-6 py-4 text-xs font-bold text-[#5B738B] uppercase tracking-wider">Destino / Motivo</th>
-                                                <th className="px-6 py-4 text-xs font-bold text-[#5B738B] uppercase tracking-wider">Período</th>
+                                                <th className="px-6 py-4 text-xs font-bold text-[#5B738B] uppercase tracking-wider text-left">Servidor / Cargo / Unidade</th>
+                                                <th className="px-6 py-4 text-xs font-bold text-[#5B738B] uppercase tracking-wider text-left min-w-[240px]">Destino / Motivo</th>
+                                                <th className="px-6 py-4 text-xs font-bold text-[#5B738B] uppercase tracking-wider text-left whitespace-nowrap">Período</th>
                                                 <th className="px-6 py-4 text-xs font-bold text-[#5B738B] uppercase tracking-wider text-center">Qtd</th>
-                                                <th className="px-6 py-4 text-xs font-bold text-[#5B738B] uppercase tracking-wider text-right">Vlr. Unitário</th>
-                                                <th className="px-6 py-4 text-xs font-bold text-[#5B738B] uppercase tracking-wider text-right">Total</th>
+                                                <th className="px-6 py-4 text-xs font-bold text-[#5B738B] uppercase tracking-wider text-right whitespace-nowrap">Vlr. Unitário</th>
+                                                <th className="px-6 py-4 text-xs font-bold text-[#5B738B] uppercase tracking-wider text-right whitespace-nowrap">Total</th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -487,7 +487,7 @@ export default function DiariasPage() {
                                                 <motion.tr
                                                     key={d.id}
                                                     variants={itemVariants}
-                                                    className="group hover:bg-[#EEF4FB] transition-all duration-200 border-b border-[#DDE3EA] last:border-0"
+                                                    className="group hover:bg-[#EEF4FB] transition-all duration-200 border-b border-[#DDE3EA] last:border-0 align-top"
                                                 >
                                                     <td className="px-8 py-8">
                                                         <div className="flex items-center gap-4">
@@ -505,7 +505,7 @@ export default function DiariasPage() {
                                                             </div>
                                                         </div>
                                                     </td>
-                                                    <td className="px-8 py-8 max-w-[250px]">
+                                                    <td className="px-8 py-8 min-w-[240px]">
                                                         <p className="text-[11px] font-black text-slate-800 uppercase tracking-tight mb-1 truncate">{d.destino}</p>
                                                         <p className="text-[10px] text-slate-400 font-bold italic line-clamp-2 leading-relaxed mb-3">"{d.motivo}"</p>
                                                         <a
@@ -517,23 +517,23 @@ export default function DiariasPage() {
                                                             <FaFileSignature size={10} /> Ver Portaria
                                                         </a>
                                                     </td>
-                                                    <td className="px-8 py-8">
+                                                    <td className="px-8 py-8 whitespace-nowrap tabular-nums">
                                                         <div className="flex flex-col">
                                                             <span className="text-[10px] font-black text-slate-900 tracking-tight">{new Date(d.dataInicio).toLocaleDateString("pt-BR")}</span>
                                                             <span className="text-[9px] font-bold text-slate-300 uppercase tracking-widest mt-0.5">até {new Date(d.dataFim).toLocaleDateString("pt-BR")}</span>
                                                         </div>
                                                     </td>
-                                                    <td className="px-8 py-8 text-center">
+                                                    <td className="px-8 py-8 text-center tabular-nums">
                                                         <span className="inline-flex items-center justify-center px-3 py-1 bg-slate-100 text-slate-600 text-[10px] font-black rounded-lg">
                                                             {d.quantidadeDias}
                                                         </span>
                                                     </td>
-                                                    <td className="px-8 py-8 text-right">
+                                                    <td className="px-8 py-8 text-right whitespace-nowrap tabular-nums">
                                                         <span className="text-[11px] font-bold text-slate-400 tracking-tight">
                                                             {fmt(d.valorUnitario || 0)}
                                                         </span>
                                                     </td>
-                                                    <td className="px-8 py-8 text-right">
+                                                    <td className="px-8 py-8 text-right whitespace-nowrap tabular-nums">
                                                         <span className="text-sm font-black text-emerald-600 tracking-tight">
                                                             {fmt(d.valor)}
                                                         </span>
@@ -604,7 +604,7 @@ export default function DiariasPage() {
                     </div>
 
                     <div className="bg-white rounded-2xl p-6 border border-[#DDE3EA] shadow-sm">
-                        <LegislacaoClient initialTipo="portaria_diaria" hideTipoFilter={true} />
+                        <LegislacaoClient initialTipo="portaria_diaria" hideTipoFilter={true} embedded={true} />
                     </div>
                 </motion.div>
 

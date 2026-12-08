@@ -113,10 +113,10 @@ export default function ConcursosClient({
                 ]}
             />
 
-            <BannerPNTP />
+            <BannerPNTP contained />
 
             {specialBannerText && items.length === 0 && (
-                <div className="max-w-[1240px] mx-auto px-6 pt-12">
+                <div className="site-container pt-12">
                     <div className="bg-red-50 border-l-8 border-red-500 rounded-r-3xl p-8 flex flex-col md:flex-row items-center justify-center md:justify-start gap-6 shadow-xl shadow-red-500/10 transition-all hover:bg-red-100">
                         <FaInfoCircle className="text-red-500 text-5xl shrink-0 drop-shadow-md" />
                         <div className="text-center md:text-left">
@@ -129,7 +129,7 @@ export default function ConcursosClient({
                 </div>
             )}
 
-            <div className="max-w-[1240px] mx-auto px-6 py-12">
+            <div className="site-container py-12">
                 {/* Bento Stats */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
                     <motion.div 

@@ -28,7 +28,7 @@ export default function PageHeader({
             <div className="absolute top-0 right-0 w-96 h-96 bg-[#1254A3]/5 rounded-full blur-3xl pointer-events-none -translate-y-1/2 translate-x-1/3" />
             <div className="absolute bottom-0 left-1/4 w-72 h-72 bg-[#F39A32]/10 rounded-full blur-3xl pointer-events-none translate-y-1/2" />
 
-            <div className="max-w-[1280px] mx-auto px-4 sm:px-6 relative z-10 flex flex-col items-start text-left">
+            <div className="site-container relative z-10 flex flex-col items-start text-left">
                 {/* Breadcrumbs */}
                 {breadcrumbs && breadcrumbs.length > 0 && (
                     <nav

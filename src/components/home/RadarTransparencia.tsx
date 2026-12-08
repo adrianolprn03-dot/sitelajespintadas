@@ -6,12 +6,12 @@ export default function RadarTransparencia() {
     const radarUrl = "https://radardatransparencia.atricon.org.br/index.html";
 
     return (
-        <section className="bg-[#f8fafc] py-24 px-6 relative overflow-hidden">
+        <section className="bg-[#f8fafc] py-24 relative overflow-hidden">
             {/* Decorative Orbs */}
             <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-blue-100/50 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 -z-10" />
             <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-indigo-100/50 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2 -z-10" />
 
-            <div className="max-w-[1240px] mx-auto">
+            <div className="site-container">
                 <div className="flex flex-col lg:flex-row items-center gap-16">
                     {/* Left Side: Text Content */}
                     <div className="flex-1 space-y-10">

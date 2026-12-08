@@ -119,7 +119,7 @@ export default function OrdemCronologicaClient() {
                 ]}
             />
 
-            <div className="max-w-7xl mx-auto px-4 py-8 -mt-10 relative z-30">
+            <div className="site-container py-8 -mt-10 relative z-30">
                 {/* Aviso Legal */}
                 <div className="bg-amber-50 border border-amber-200 rounded-2xl p-5 mb-8 flex items-start gap-4">
                     <FaInfoCircle className="text-amber-500 mt-0.5 shrink-0" size={16} />
@@ -178,12 +178,12 @@ export default function OrdemCronologicaClient() {
                         <table className="w-full text-left" aria-label="Ordem cronológica de pagamentos">
                             <thead>
                                 <tr className="bg-gray-50/50 border-b border-gray-100 text-[9px] font-black text-gray-400 uppercase tracking-widest">
-                                    <th className="px-5 py-4 w-16">Ordem</th>
-                                    <th className="px-5 py-4">Fornecedor / CNPJ</th>
-                                    <th className="px-5 py-4">Descrição</th>
-                                    <th className="px-5 py-4">Secretaria</th>
-                                    <th className="px-5 py-4">Liquidação</th>
-                                    <th className="px-5 py-4 text-right">Valor</th>
+                                    <th className="px-5 py-4 w-16 text-left">Ordem</th>
+                                    <th className="px-5 py-4 text-left">Fornecedor / CNPJ</th>
+                                    <th className="px-5 py-4 text-left min-w-[240px]">Descrição</th>
+                                    <th className="px-5 py-4 text-left">Secretaria</th>
+                                    <th className="px-5 py-4 text-left whitespace-nowrap">Liquidação</th>
+                                    <th className="px-5 py-4 text-right whitespace-nowrap">Valor</th>
                                     <th className="px-5 py-4 text-center">Status</th>
                                 </tr>
                             </thead>
@@ -202,8 +202,8 @@ export default function OrdemCronologicaClient() {
                                         </td>
                                     </tr>
                                 ) : filtrados.map((p) => (
-                                    <tr key={p.id} className="hover:bg-blue-50/20 transition-colors group">
-                                        <td className="px-5 py-4 text-center">
+                                    <tr key={p.id} className="hover:bg-blue-50/20 transition-colors group align-top">
+                                        <td className="px-5 py-4 text-center tabular-nums">
                                             <div className="w-8 h-8 bg-slate-100 text-slate-600 rounded-lg flex items-center justify-center font-black text-[10px] group-hover:bg-blue-600 group-hover:text-white transition-all">
                                                 {p.ordem}
                                             </div>
@@ -212,7 +212,7 @@ export default function OrdemCronologicaClient() {
                                             <div className="font-black text-gray-800 text-[11px] group-hover:text-blue-700 transition-colors uppercase tracking-tight">{p.fornecedor}</div>
                                             <div className="text-[9px] font-mono font-bold text-gray-400 mt-0.5">{p.cnpj}</div>
                                         </td>
-                                        <td className="px-5 py-4 max-w-xs">
+                                        <td className="px-5 py-4 min-w-[240px]">
                                             <div className="text-[10px] font-bold text-gray-600 line-clamp-2 leading-relaxed italic opacity-90">"{p.descricao}"</div>
                                         </td>
                                         <td className="px-5 py-4">
@@ -220,13 +220,13 @@ export default function OrdemCronologicaClient() {
                                                 <FaBuilding size={9} className="text-gray-300" /> {p.secretaria}
                                             </div>
                                         </td>
-                                        <td className="px-5 py-4">
+                                        <td className="px-5 py-4 whitespace-nowrap tabular-nums">
                                             <div className="flex items-center gap-1.5 text-[9px] font-black text-gray-500">
                                                 <FaCalendarCheck size={9} className="text-emerald-400" />
                                                 {new Date(p.dataLiquidacao).toLocaleDateString("pt-BR")}
                                             </div>
                                         </td>
-                                        <td className="px-5 py-4 text-right font-black text-gray-800 text-[11px]">
+                                        <td className="px-5 py-4 text-right whitespace-nowrap tabular-nums font-black text-gray-800 text-[11px]">
                                             {fmt(p.valor)}
                                         </td>
                                         <td className="px-5 py-4 text-center">

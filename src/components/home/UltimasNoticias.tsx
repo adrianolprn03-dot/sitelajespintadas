@@ -54,7 +54,7 @@ export default function UltimasNoticias() {
             <div className="absolute top-0 right-0 w-[700px] h-[700px] bg-primary-50/40 rounded-full -mr-[200px] -mt-[350px] blur-3xl pointer-events-none" />
             <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-secondary-50/30 rounded-full -ml-[150px] -mb-[250px] blur-3xl pointer-events-none" />
 
-            <div className="max-w-[1240px] mx-auto px-6 relative z-10">
+            <div className="site-container relative z-10">
                 {/* Section Header */}
                 <div className="flex flex-col md:flex-row items-end justify-between mb-14 gap-6">
                     <div className="max-w-xl">

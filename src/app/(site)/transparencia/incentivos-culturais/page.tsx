@@ -158,7 +158,7 @@ export default async function IncentivosCulturaisPage() {
                 ]}
             />
 
-            <div className="max-w-[1240px] mx-auto px-6 py-12">
+            <div className="site-container py-12">
                 {/* Resumo Financeiro */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-14">
                     <div className="bg-white rounded-[2.5rem] p-8 shadow-sm border border-purple-100/50 border-l-4 border-l-purple-500">
@@ -232,16 +232,16 @@ export default async function IncentivosCulturaisPage() {
                         <table className="w-full text-left">
                             <thead>
                                 <tr className="bg-gray-50/50 border-b border-gray-100 text-[10px] font-black text-gray-400 uppercase tracking-widest">
-                                    <th className="px-8 py-5">Edital</th>
-                                    <th className="px-8 py-5">Área / Categoria</th>
-                                    <th className="px-8 py-5">Publicação</th>
+                                    <th className="px-8 py-5 text-left">Edital</th>
+                                    <th className="px-8 py-5 text-left">Área / Categoria</th>
+                                    <th className="px-8 py-5 text-left whitespace-nowrap">Publicação</th>
                                     <th className="px-8 py-5 text-center">Status</th>
                                     <th className="px-8 py-5 text-center">Acesso</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-gray-50">
                                 {editaisExibicao.map((e: any, i: number) => (
-                                    <tr key={e.id || i} className="hover:bg-amber-50/20 transition-colors group">
+                                    <tr key={e.id || i} className="hover:bg-amber-50/20 transition-colors group align-top">
                                         <td className="px-8 py-5">
                                             <div className="flex items-center gap-3">
                                                 <FaFile className="text-amber-400 shrink-0" size={14} />
@@ -253,13 +253,7 @@ export default async function IncentivosCulturaisPage() {
                                                 {String(e.tipo).toLowerCase().includes("esporte") ? <FaRunning size={9} /> : <FaTheaterMasks size={9} />} {e.tipo}
                                             </span>
                                         </td>
-                                        <td className="px-8 py-5">
-                                            <div className="flex items-center gap-2 text-[10px] font-bold text-gray-500">
-                                                <FaCalendar size={10} className="text-gray-300" />
-                                                {e.publicacao ? new Date(e.publicacao).toLocaleDateString("pt-BR") : "-"}
-                                            </div>
-                                        </td>
-                                        <td className="px-8 py-5 text-center">
+                                        <td className="px-8 py-5 whitespace-nowrap tabular-nums">
                                             <span className={`inline-flex px-3 py-1.5 rounded-full text-[9px] font-black uppercase border ${
                                                 e.status === "Aberto" 
                                                     ? "bg-emerald-100 text-emerald-700 border-emerald-200" 

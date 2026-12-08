@@ -669,13 +669,13 @@ export default function EmendasClientPage({ initialData }: { initialData: Emenda
                         <table className="w-full text-left text-xs">
                             <thead className="bg-[#F5F7FA] text-slate-600 uppercase text-[10px] font-bold">
                                 <tr>
-                                    <th className="px-6 py-4">Parlamentar / Identificador</th>
+                                    <th className="px-6 py-4 text-left">Parlamentar / Identificador</th>
                                     <th className="px-4 py-4 text-center">Esfera & Ano</th>
-                                    <th className="px-6 py-4">Objeto & Finalidade</th>
-                                    <th className="px-6 py-4">Previsto / Repasse</th>
-                                    <th className="px-6 py-4">Execução Paga</th>
+                                    <th className="px-6 py-4 text-left min-w-[260px]">Objeto & Finalidade</th>
+                                    <th className="px-6 py-4 text-right whitespace-nowrap">Previsto / Repasse</th>
+                                    <th className="px-6 py-4 text-right whitespace-nowrap">Execução Paga</th>
                                     <th className="px-4 py-4 text-center">Situação</th>
-                                    <th className="px-6 py-4 text-right">Ação</th>
+                                    <th className="px-6 py-4 text-right whitespace-nowrap">Ação</th>
                                 </tr>
                             </thead>
                             <motion.tbody 
@@ -695,7 +695,7 @@ export default function EmendasClientPage({ initialData }: { initialData: Emenda
                                         <motion.tr 
                                             key={e.id}
                                             variants={rowVariants}
-                                            className="hover:bg-blue-50/40 transition-colors group cursor-pointer"
+                                            className="hover:bg-blue-50/40 transition-colors group cursor-pointer align-top"
                                             onClick={() => setDetalheId(e.id)}
                                         >
                                             <td className="px-6 py-4">
@@ -718,7 +718,7 @@ export default function EmendasClientPage({ initialData }: { initialData: Emenda
                                                     {e.formaRepasse || e.tipoEmenda || "Transferência"}
                                                 </span>
                                             </td>
-                                            <td className="px-6 py-4 max-w-xs">
+                                            <td className="px-6 py-4 min-w-[260px]">
                                                 <p className="text-xs text-slate-700 font-medium line-clamp-2">
                                                     {e.objeto || "Não especificado"}
                                                 </p>
@@ -726,11 +726,11 @@ export default function EmendasClientPage({ initialData }: { initialData: Emenda
                                                     {e.funcaoGoverno || "Saúde / Geral"}
                                                 </span>
                                             </td>
-                                            <td className="px-6 py-4">
+                                            <td className="px-6 py-4 text-right whitespace-nowrap tabular-nums">
                                                 <span className="font-bold text-slate-900 block">{fmt(e.valorPrevisto)}</span>
                                                 <span className="text-[10px] text-slate-400">Rec.: {fmt(e.valorRecebido || e.valorPrevisto)}</span>
                                             </td>
-                                            <td className="px-6 py-4">
+                                            <td className="px-6 py-4 text-right whitespace-nowrap tabular-nums">
                                                 <span className="font-bold text-emerald-700 block">{fmt(e.valorPago)}</span>
                                                 <span className="text-[10px] text-blue-600">Emp.: {fmt(e.valorEmpenhado || e.valorPago)}</span>
                                             </td>

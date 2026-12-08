@@ -45,8 +45,8 @@ export default function MuralMistoNoticiasAgenda({ noticias = [] }: MuralMistoNo
         categoriaAtiva === "TODAS"
             ? noticias
             : noticias.filter((n) =>
-                  n.categoria.toUpperCase().includes(categoriaAtiva)
-              );
+                n.categoria.toUpperCase().includes(categoriaAtiva)
+            );
 
     // Próximos Eventos da Agenda Municipal
     const agendaEventos = [
@@ -77,9 +77,9 @@ export default function MuralMistoNoticiasAgenda({ noticias = [] }: MuralMistoNo
     ];
 
     return (
-        <section id="central-noticias" className="max-w-[1280px] mx-auto px-4 sm:px-6 pt-8 sm:pt-12">
+        <section id="central-noticias" className="site-container pt-8 sm:pt-12">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-                
+
                 {/* ========================================================= */}
                 {/* COLUNA 1 (6 COLUNAS): LAJES PINTADAS EM FOCO (NOTÍCIAS)   */}
                 {/* ========================================================= */}
@@ -117,11 +117,10 @@ export default function MuralMistoNoticiasAgenda({ noticias = [] }: MuralMistoNo
                                     key={cat}
                                     type="button"
                                     onClick={() => setCategoriaAtiva(cat)}
-                                    className={`px-3 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap transition-all border ${
-                                        categoriaAtiva === cat
+                                    className={`px-3 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap transition-all border ${categoriaAtiva === cat
                                             ? "bg-[#1254A3] text-white border-[#1254A3] shadow-sm"
                                             : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100"
-                                    }`}
+                                        }`}
                                 >
                                     {cat}
                                 </button>
@@ -348,4 +347,9 @@ export default function MuralMistoNoticiasAgenda({ noticias = [] }: MuralMistoNo
         </section>
     );
 }
+
+
+
+
+
 

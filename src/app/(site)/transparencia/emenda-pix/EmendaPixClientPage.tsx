@@ -189,23 +189,23 @@ export default function EmendaPixClientPage({ initialData }: { initialData: Emen
                     <table className="w-full text-left border-collapse">
                         <thead>
                             <tr className="bg-gray-50/50">
-                                <th className="px-10 py-6 text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] border-b border-gray-100">Autor / Origem</th>
-                                <th className="px-8 py-6 text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] border-b border-gray-100">Ano</th>
-                                <th className="px-8 py-6 text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] border-b border-gray-100">Valor Pago</th>
+                                <th className="px-10 py-6 text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] border-b border-gray-100 text-left">Autor / Origem</th>
+                                <th className="px-8 py-6 text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] border-b border-gray-100 text-left">Ano</th>
+                                <th className="px-8 py-6 text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] border-b border-gray-100 text-right whitespace-nowrap">Valor Pago</th>
                                 <th className="px-10 py-6 text-right border-b border-gray-100"></th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-gray-50">
                             {filtered.map((e, idx) => (
-                                <motion.tr initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: idx * 0.02 }} key={e.id} className="hover:bg-blue-50/20 transition-all duration-300 group cursor-pointer" onClick={() => setDetalheId(e.id)}>
+                                <motion.tr initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: idx * 0.02 }} key={e.id} className="hover:bg-blue-50/20 transition-all duration-300 group cursor-pointer align-top" onClick={() => setDetalheId(e.id)}>
                                     <td className="px-10 py-7">
                                         <span className="text-sm font-black text-gray-800 uppercase tracking-tight block mb-1 group-hover:text-teal-600 transition-colors">{e.autorNome}</span>
                                         <span className="text-[10px] font-mono text-gray-400 uppercase tracking-widest">{e.codigoEmenda}</span>
                                     </td>
-                                    <td className="px-8 py-7">
+                                    <td className="px-8 py-7 whitespace-nowrap tabular-nums">
                                         <span className="bg-gray-100 text-gray-500 px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest">{e.anoEmenda}</span>
                                     </td>
-                                    <td className="px-8 py-7">
+                                    <td className="px-8 py-7 whitespace-nowrap tabular-nums">
                                         <span className="text-sm font-black text-teal-600 tracking-tighter">{fmt(e.valorPago)}</span>
                                     </td>
                                     <td className="px-10 py-7 text-right">

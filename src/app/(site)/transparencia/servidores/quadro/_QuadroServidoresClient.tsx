@@ -97,9 +97,9 @@ export default function QuadroServidoresClient({
                 ]}
             />
 
-            <BannerPNTP />
+            <BannerPNTP contained />
 
-            <div className="max-w-[1240px] mx-auto px-6 py-12">
+            <div className="site-container py-12">
                 {/* Bento Stats */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
                     <div className="bg-white p-8 rounded-[2.5rem] shadow-xl shadow-blue-500/5 border border-slate-100 flex items-center gap-6 transition-all hover:scale-[1.02]">
@@ -148,9 +148,9 @@ export default function QuadroServidoresClient({
                         <table className="w-full text-left border-collapse">
                             <thead>
                                 <tr className="bg-slate-50/50 text-slate-400 text-[10px] font-black uppercase tracking-[0.2em]">
-                                    <th className="px-8 py-6 border-b border-slate-100">Cargo</th>
+                                    <th className="px-8 py-6 border-b border-slate-100 text-left">Cargo</th>
                                     <th className="px-8 py-6 border-b border-slate-100 text-center">Vínculo</th>
-                                    <th className="px-8 py-6 border-b border-slate-100">Lei de Criação</th>
+                                    <th className="px-8 py-6 border-b border-slate-100 text-left">Lei de Criação</th>
                                     <th className="px-8 py-6 border-b border-slate-100 text-center bg-blue-50/30">Vagas Lei</th>
                                     <th className="px-8 py-6 border-b border-slate-100 text-center bg-emerald-50/30">Ocupadas</th>
                                     <th className="px-8 py-6 border-b border-slate-100 text-center bg-amber-50/30">Livres</th>
@@ -173,7 +173,7 @@ export default function QuadroServidoresClient({
                                     </tr>
                                 ) : (
                                     items.map((item) => (
-                                        <tr key={item.id} className="hover:bg-slate-50 transition-colors group">
+                                        <tr key={item.id} className="hover:bg-slate-50 transition-colors group align-top">
                                             <td className="px-8 py-6">
                                                 <div className="font-black text-slate-900 group-hover:text-blue-600 transition-colors uppercase tracking-tighter italic">
                                                     {item.cargo}
@@ -187,13 +187,13 @@ export default function QuadroServidoresClient({
                                             <td className="px-8 py-6 font-medium text-slate-500 text-sm">
                                                 {item.leiCriacao || "Não informada"}
                                             </td>
-                                            <td className="px-8 py-6 text-center font-black text-slate-900 bg-blue-50/10">
+                                            <td className="px-8 py-6 text-center tabular-nums font-black text-slate-900 bg-blue-50/10">
                                                 {item.vagasLei}
                                             </td>
-                                            <td className="px-8 py-6 text-center font-black text-emerald-600 bg-emerald-50/10 text-lg">
+                                            <td className="px-8 py-6 text-center tabular-nums font-black text-emerald-600 bg-emerald-50/10 text-lg">
                                                 {item.vagasOcupadas}
                                             </td>
-                                            <td className="px-8 py-6 text-center font-black text-amber-600 bg-amber-50/10 text-lg">
+                                            <td className="px-8 py-6 text-center tabular-nums font-black text-amber-600 bg-amber-50/10 text-lg">
                                                 {item.vagasLivres}
                                             </td>
                                         </tr>

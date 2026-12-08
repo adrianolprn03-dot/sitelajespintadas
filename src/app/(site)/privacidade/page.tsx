@@ -160,7 +160,8 @@ export default function PrivacidadePage() {
                 ]}
             />
 
-            <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+            <div className="site-container py-8">
+                <div className="max-w-4xl space-y-6">
                 {/* Banner de Conformidade e Vigência */}
                 <div className="bg-white rounded-2xl p-6 border border-[#DDE3EA] shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                     <div className="flex items-center gap-4">
@@ -292,6 +293,7 @@ export default function PrivacidadePage() {
                         </Link>
                     </div>
                 </div>
+            </div>
             </div>
         </div>
     );

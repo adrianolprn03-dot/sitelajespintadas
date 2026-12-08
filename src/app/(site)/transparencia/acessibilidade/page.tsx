@@ -80,7 +80,7 @@ export default function AcessibilidadePage() {
                 ]}
             />
 
-            <div className="w-full px-6 md:px-12 lg:px-20 py-12 space-y-16">
+            <div className="site-container py-12 space-y-16">
 
                 {/* Declaração de Conformidade */}
                 <section>
@@ -169,7 +169,8 @@ export default function AcessibilidadePage() {
                         <h2 className="text-2xl font-black text-primary-900 uppercase tracking-tighter">Normas e Legislação</h2>
                     </div>
                     <div className="bg-white rounded-[3rem] border border-gray-100 shadow-xl overflow-hidden">
-                        <table className="w-full">
+                        <div className="overflow-x-auto">
+                        <table className="w-full text-left">
                             <thead>
                                 <tr className="bg-gray-50 border-b border-gray-100">
                                     <th className="px-8 py-5 text-left text-[9px] font-black text-gray-400 uppercase tracking-widest">Norma</th>
@@ -179,7 +180,7 @@ export default function AcessibilidadePage() {
                             </thead>
                             <tbody className="divide-y divide-gray-50">
                                 {normas.map((n, i) => (
-                                    <tr key={i} className="hover:bg-primary-50/30 transition-colors">
+                                    <tr key={i} className="hover:bg-primary-50/30 transition-colors align-top">
                                         <td className="px-8 py-5">
                                             <span className="font-black text-primary-900 text-sm">{n.norma}</span>
                                         </td>
@@ -195,6 +196,7 @@ export default function AcessibilidadePage() {
                                 ))}
                             </tbody>
                         </table>
+                        </div>
                     </div>
                 </section>
 

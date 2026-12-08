@@ -92,8 +92,8 @@ export default function TerceirizadosPage() {
             />
 
             {/* Banner PNTP */}
-            <div className="bg-[#01b0ef]/10 py-5 px-6 border-b border-blue-100">
-                <div className="max-w-[1200px] mx-auto flex flex-wrap items-center justify-center gap-6 text-[#0088b9] text-[10px] font-black uppercase tracking-widest">
+            <div className="bg-[#01b0ef]/10 py-5 border-b border-blue-100">
+                <div className="site-container flex flex-wrap items-center justify-center gap-6 text-[#0088b9] text-[10px] font-black uppercase tracking-widest">
                     {["Lei de Licitações", "Transparência Pública", "PNTP 2026"].map((item) => (
                         <span key={item} className="flex items-center gap-2 bg-white px-4 py-2 rounded-full shadow-sm border border-blue-100">
                             <span className="text-[#50B749]">✓</span> {item}
@@ -102,7 +102,7 @@ export default function TerceirizadosPage() {
                 </div>
             </div>
 
-            <div className="max-w-[1240px] mx-auto px-6 pt-12">
+            <div className="site-container pt-12">
                 <TransparencyFilters
                     searchValue={busca}
                     onSearch={setBusca}
@@ -178,16 +178,16 @@ export default function TerceirizadosPage() {
                             <table className="w-full text-left border-collapse">
                                 <thead>
                                     <tr className="bg-slate-50 text-slate-400 text-[10px] font-black uppercase tracking-[0.2em]">
-                                        <th className="px-8 py-5">Profissional / Função</th>
-                                        <th className="px-8 py-5">Empresa Contratada</th>
-                                        <th className="px-8 py-5">Unidade de Lotação</th>
-                                        <th className="px-8 py-5">Início</th>
+                                        <th className="px-8 py-5 text-left">Profissional / Função</th>
+                                        <th className="px-8 py-5 text-left">Empresa Contratada</th>
+                                        <th className="px-8 py-5 text-left">Unidade de Lotação</th>
+                                        <th className="px-8 py-5 text-left whitespace-nowrap">Início</th>
                                         <th className="px-8 py-5 text-center">Status</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-100">
                                     {terceirizados.map((t) => (
-                                        <tr key={t.id} className="hover:bg-blue-50/30 transition-colors group">
+                                        <tr key={t.id} className="hover:bg-blue-50/30 transition-colors group align-top">
                                             <td className="px-8 py-6">
                                                 <div className="font-bold text-slate-900 group-hover:text-blue-700 transition-colors">{t.nome}</div>
                                                 <div className="text-[10px] font-black text-slate-400 uppercase tracking-wider">{t.funcao}</div>
@@ -201,7 +201,7 @@ export default function TerceirizadosPage() {
                                             <td className="px-8 py-6">
                                                 <div className="text-[10px] font-black text-blue-500 uppercase tracking-wider">{t.unidadeLotacao}</div>
                                             </td>
-                                            <td className="px-8 py-6">
+                                            <td className="px-8 py-6 whitespace-nowrap tabular-nums">
                                                 <div className="text-sm font-medium text-slate-500">
                                                     {new Date(t.dataInicio).toLocaleDateString('pt-BR')}
                                                 </div>
@@ -222,7 +222,7 @@ export default function TerceirizadosPage() {
                 )}
             </div>
 
-            <div className="max-w-5xl mx-auto px-6 py-16">
+            <div className="site-container py-16">
                 <div className="bg-white rounded-[2rem] p-12 shadow-xl border border-slate-100 relative overflow-hidden">
                     <div className="absolute top-0 right-0 p-12 opacity-5 pointer-events-none">
                         <UserPlus size={200} />

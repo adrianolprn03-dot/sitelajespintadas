@@ -121,7 +121,7 @@ export default function HeroWaveCards({ linksExternos = [] }: HeroWaveCardsProps
                 <div className="absolute inset-0 bg-gradient-to-t from-[#001D3D]/70 via-transparent to-black/20" />
 
                 {/* Conteúdo Central do Hero */}
-                <div className="relative z-10 max-w-[1280px] mx-auto px-4 sm:px-6 pt-10 sm:pt-14 pb-28 lg:pb-36 w-full text-white">
+                <div className="site-container relative z-10 pt-10 sm:pt-14 pb-28 lg:pb-36 text-white">
                     <div className="max-w-3xl space-y-5 sm:space-y-6">
                         {/* Selo Municipal */}
                         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-xs font-bold tracking-wide text-white shadow-sm">
@@ -203,7 +203,7 @@ export default function HeroWaveCards({ linksExternos = [] }: HeroWaveCardsProps
             {/* ========================================================= */}
             {/* 4 CARDS VERTICAIS FLUTUANTES (TRANSPARÊNCIA, OUVIDORIA...) */}
             {/* ========================================================= */}
-            <div className="relative z-20 max-w-[1280px] mx-auto px-4 sm:px-6 -mt-16 sm:-mt-20 lg:-mt-24">
+            <div className="site-container relative z-20 -mt-16 sm:-mt-20 lg:-mt-24">
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
                     {profileCards.map((card) => {
                         const Icon = card.icon;

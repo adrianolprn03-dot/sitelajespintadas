@@ -214,7 +214,7 @@ export default function ObrasPublicasPage() {
                 initial="hidden"
                 animate="visible"
                 variants={containerVariants}
-                className="max-w-7xl mx-auto px-4 sm:px-6 py-8"
+                className="site-container py-8"
             >
                 {/* Visual Switcher & Exports */}
                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
@@ -767,25 +767,25 @@ export default function ObrasPublicasPage() {
                                             <table className="w-full text-left text-xs">
                                                 <thead className="bg-[#F5F7FA] text-slate-700 font-bold uppercase text-[10px]">
                                                     <tr>
-                                                        <th className="p-3">#</th>
-                                                        <th className="p-3">Item / Serviço</th>
-                                                        <th className="p-3">Unid.</th>
-                                                        <th className="p-3 text-right">Qtd Contratada</th>
-                                                        <th className="p-3 text-right">Preço Unitário</th>
-                                                        <th className="p-3 text-right">Preço Total</th>
+                                                        <th className="p-3 text-left">#</th>
+                                                        <th className="p-3 text-left min-w-[240px]">Item / Serviço</th>
+                                                        <th className="p-3 text-left">Unid.</th>
+                                                        <th className="p-3 text-right whitespace-nowrap">Qtd Contratada</th>
+                                                        <th className="p-3 text-right whitespace-nowrap">Preço Unitário</th>
+                                                        <th className="p-3 text-right whitespace-nowrap">Preço Total</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody className="divide-y divide-[#DDE3EA]">
                                                     {itensContratadosModal.map((it, idx) => (
-                                                        <tr key={idx} className="hover:bg-slate-50">
-                                                            <td className="p-3 font-mono text-slate-400">{idx + 1}</td>
-                                                            <td className="p-3 font-semibold text-[#12304A]">{it.item}</td>
+                                                        <tr key={idx} className="hover:bg-slate-50 align-top">
+                                                            <td className="p-3 font-mono text-slate-400 tabular-nums">{idx + 1}</td>
+                                                            <td className="p-3 font-semibold text-[#12304A] min-w-[240px]">{it.item}</td>
                                                             <td className="p-3 uppercase text-slate-600">{it.unidade}</td>
-                                                            <td className="p-3 text-right font-mono">{Number(it.quantidade || 0).toLocaleString("pt-BR")}</td>
-                                                            <td className="p-3 text-right font-mono">
+                                                            <td className="p-3 text-right font-mono whitespace-nowrap tabular-nums">{Number(it.quantidade || 0).toLocaleString("pt-BR")}</td>
+                                                            <td className="p-3 text-right font-mono whitespace-nowrap tabular-nums">
                                                                 R$ {Number(it.precoUnitario || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2 })}
                                                             </td>
-                                                            <td className="p-3 text-right font-mono font-bold text-[#12304A]">
+                                                            <td className="p-3 text-right font-mono font-bold text-[#12304A] whitespace-nowrap tabular-nums">
                                                                 R$ {Number(it.precoTotal || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2 })}
                                                             </td>
                                                         </tr>
@@ -817,26 +817,26 @@ export default function ObrasPublicasPage() {
                                             <table className="w-full text-left text-xs">
                                                 <thead className="bg-[#F5F7FA] text-slate-700 font-bold uppercase text-[10px]">
                                                     <tr>
-                                                        <th className="p-3">Boletim / Medição</th>
-                                                        <th className="p-3">Data</th>
-                                                        <th className="p-3 text-center">% Medido</th>
-                                                        <th className="p-3 text-right">Valor Medido</th>
-                                                        <th className="p-3 text-right">Valor Pago</th>
-                                                        <th className="p-3">Documento Financeiro</th>
+                                                        <th className="p-3 text-left">Boletim / Medição</th>
+                                                        <th className="p-3 text-left whitespace-nowrap">Data</th>
+                                                        <th className="p-3 text-center whitespace-nowrap">% Medido</th>
+                                                        <th className="p-3 text-right whitespace-nowrap">Valor Medido</th>
+                                                        <th className="p-3 text-right whitespace-nowrap">Valor Pago</th>
+                                                        <th className="p-3 text-left">Documento Financeiro</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody className="divide-y divide-[#DDE3EA]">
                                                     {medicoesModal.map((m, idx) => (
-                                                        <tr key={idx} className="hover:bg-slate-50">
+                                                        <tr key={idx} className="hover:bg-slate-50 align-top">
                                                             <td className="p-3 font-bold text-[#12304A]">{m.numero}</td>
-                                                            <td className="p-3 text-slate-600">
+                                                            <td className="p-3 text-slate-600 whitespace-nowrap tabular-nums">
                                                                 {m.data ? new Date(m.data + "T00:00:00").toLocaleDateString("pt-BR") : "-"}
                                                             </td>
-                                                            <td className="p-3 text-center font-mono font-bold text-[#1254A3]">{m.percentual}%</td>
-                                                            <td className="p-3 text-right font-mono font-bold text-[#12304A]">
+                                                            <td className="p-3 text-center font-mono font-bold text-[#1254A3] tabular-nums">{m.percentual}%</td>
+                                                            <td className="p-3 text-right font-mono font-bold text-[#12304A] whitespace-nowrap tabular-nums">
                                                                 R$ {Number(m.valorMedido || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2 })}
                                                             </td>
-                                                            <td className="p-3 text-right font-mono font-bold text-emerald-700">
+                                                            <td className="p-3 text-right font-mono font-bold text-emerald-700 whitespace-nowrap tabular-nums">
                                                                 R$ {Number(m.valorPago || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2 })}
                                                             </td>
                                                             <td className="p-3 font-mono text-[11px] text-slate-500">

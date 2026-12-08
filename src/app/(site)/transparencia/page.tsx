@@ -346,7 +346,7 @@ export default function TransparenciaPage() {
 
     return (
         <div className="bg-[#F4F7FB] min-h-screen text-[#0F2942] pt-5 sm:pt-7 pb-24">
-            <div className="max-w-[1280px] mx-auto px-4 sm:px-6 space-y-7">
+            <div className="site-container space-y-7">
                 {/* =====================================================================
                     1. BANNER CENTRAL DE TRANSPARÊNCIA ATIVA (SEM O CARD 100% META ATIVA)
                    ===================================================================== */}

@@ -189,7 +189,7 @@ export default function FolhaPagamentoPage() {
                 initial="hidden"
                 animate="visible"
                 variants={containerVariants}
-                className="max-w-7xl mx-auto px-4 sm:px-6 py-8"
+                className="site-container py-8"
             >
                 {/* Visual Switcher */}
                 <div className="flex items-center justify-between mb-6">
@@ -453,11 +453,11 @@ export default function FolhaPagamentoPage() {
                             <table className="w-full border-collapse text-left">
                                 <thead>
                                     <tr className="bg-[#F5F7FA] border-b border-[#DDE3EA]">
-                                        <th className="px-6 py-4 text-xs font-bold text-[#5B738B] uppercase tracking-wider">Agente Público / Cargo</th>
-                                        <th className="px-6 py-4 text-xs font-bold text-[#5B738B] uppercase tracking-wider">Secretaria / Lotação</th>
+                                        <th className="px-6 py-4 text-left text-xs font-bold text-[#5B738B] uppercase tracking-wider">Agente Público / Cargo</th>
+                                        <th className="px-6 py-4 text-left text-xs font-bold text-[#5B738B] uppercase tracking-wider">Secretaria / Lotação</th>
                                         <th className="px-6 py-4 text-center text-xs font-bold text-[#5B738B] uppercase tracking-wider">Vínculo</th>
-                                        <th className="px-6 py-4 text-right text-xs font-bold text-[#5B738B] uppercase tracking-wider">Bruto</th>
-                                        <th className="px-6 py-4 text-right text-xs font-bold text-[#5B738B] uppercase tracking-wider">Líquido</th>
+                                        <th className="px-6 py-4 text-right whitespace-nowrap text-xs font-bold text-[#5B738B] uppercase tracking-wider">Bruto</th>
+                                        <th className="px-6 py-4 text-right whitespace-nowrap text-xs font-bold text-[#5B738B] uppercase tracking-wider">Líquido</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -476,7 +476,7 @@ export default function FolhaPagamentoPage() {
                                         servidores.map((s) => (
                                             <tr 
                                                 key={s.id}
-                                                className="hover:bg-[#EEF4FB] transition-all duration-150 border-b border-[#DDE3EA] last:border-0"
+                                                className="hover:bg-[#EEF4FB] transition-all duration-150 border-b border-[#DDE3EA] last:border-0 align-top"
                                             >
                                                 <td className="px-6 py-4">
                                                     <div className="flex items-center gap-3">
@@ -500,12 +500,12 @@ export default function FolhaPagamentoPage() {
                                                         {s.vinculo}
                                                     </span>
                                                 </td>
-                                                <td className="px-6 py-4 text-right">
+                                                <td className="px-6 py-4 text-right whitespace-nowrap tabular-nums">
                                                     <span className="text-xs font-semibold text-[#5B738B]">
                                                         {fmt(s.totalBruto)}
                                                     </span>
                                                 </td>
-                                                <td className="px-6 py-4 text-right">
+                                                <td className="px-6 py-4 text-right whitespace-nowrap tabular-nums">
                                                     <span className="text-sm font-black text-emerald-600">
                                                         {fmt(s.totalLiquido)}
                                                     </span>
@@ -518,8 +518,8 @@ export default function FolhaPagamentoPage() {
                                     <tfoot>
                                         <tr className="bg-[#12304A] text-white">
                                             <td colSpan={3} className="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-200">Total Consolidado da Folha</td>
-                                            <td className="px-6 py-4 text-right text-xs font-bold text-slate-300">{fmt(totalBrutoValue)}</td>
-                                            <td className="px-6 py-4 text-right text-base font-black text-emerald-400">{fmt(totalLiquidoValue)}</td>
+                                            <td className="px-6 py-4 text-right whitespace-nowrap tabular-nums text-xs font-bold text-slate-300">{fmt(totalBrutoValue)}</td>
+                                            <td className="px-6 py-4 text-right whitespace-nowrap tabular-nums text-base font-black text-emerald-400">{fmt(totalLiquidoValue)}</td>
                                         </tr>
                                     </tfoot>
                                 )}

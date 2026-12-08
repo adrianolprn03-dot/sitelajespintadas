@@ -330,7 +330,7 @@ export default function RelatoriosFiscaisTemplate({ title, subtitle, tipo, icon,
                 ]}
             />
 
-            <div className="w-full px-4 md:px-10 lg:px-20 py-10">
+            <div className="site-container py-10">
                 
                 {/* ═══════ DECLARAÇÃO OFICIAL PNTP / NOTA DE TRANSPARÊNCIA ═══════ */}
                 {declaracao && (

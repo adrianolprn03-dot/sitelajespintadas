@@ -62,7 +62,7 @@ export default async function SecretariasPage() {
                 ]}
             />
 
-            <div className="max-w-[1280px] mx-auto px-4 sm:px-6 py-12 mb-16 relative z-10 w-full">
+            <div className="site-container py-12 mb-16 relative z-10">
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                     {secretarias.map((s: any) => {
                         const IconCard = getSecretariaIcon(s.nome);

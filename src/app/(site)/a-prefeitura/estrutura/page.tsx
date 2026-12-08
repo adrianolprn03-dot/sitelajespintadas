@@ -32,7 +32,7 @@ export default function EstruturaPage() {
                 ]}
             />
 
-            <div className="max-w-[1000px] mx-auto px-6 py-16">
+            <div className="site-container py-16">
                 
                 {/* Chefe do Executivo */}
                 <div className="flex flex-col items-center mb-12">

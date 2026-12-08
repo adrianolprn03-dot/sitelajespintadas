@@ -312,7 +312,7 @@ export default function RelatorioAnualEsicClient({
                 breadcrumbs={breadcrumbs}
             />
 
-            <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+            <main className="site-container py-10 space-y-8">
                 <BannerPNTP
                     criterio="Art. 30, Inciso III da LAI"
                     requisito="Divulgação anual de relatório estatístico contendo pedidos recebidos, atendidos, indeferidos e informações genéricas sobre os solicitantes"
@@ -883,7 +883,7 @@ export default function RelatorioAnualEsicClient({
                                 <table className="w-full text-left border-collapse text-sm">
                                     <thead className="bg-gray-50 text-[11px] font-black uppercase text-gray-500 border-b border-gray-200">
                                         <tr>
-                                            <th className="py-3.5 px-5">Exercício</th>
+                                            <th className="py-3.5 px-5 text-left">Exercício</th>
                                             <th className="py-3.5 px-5 text-center">Recebidos</th>
                                             <th className="py-3.5 px-5 text-center">Atendidos</th>
                                             <th className="py-3.5 px-5 text-center">Indeferidos</th>
@@ -900,24 +900,24 @@ export default function RelatorioAnualEsicClient({
                                             <tr
                                                 key={s.exercicio}
                                                 onClick={() => setExercicioSelecionado(s.exercicio)}
-                                                className={`cursor-pointer transition-colors ${
+                                                className={`align-top cursor-pointer transition-colors ${
                                                     s.exercicio === exercicioSelecionado
                                                         ? "bg-blue-50/60 font-semibold"
                                                         : "hover:bg-gray-50"
                                                 }`}
                                             >
-                                                <td className="py-3.5 px-5 font-black text-[#1254A3]">{s.exercicio}</td>
-                                                <td className="py-3.5 px-5 text-center font-bold">{s.totalRecebidos}</td>
-                                                <td className="py-3.5 px-5 text-center text-emerald-700 font-bold">{s.atendidos}</td>
-                                                <td className="py-3.5 px-5 text-center text-rose-700 font-bold">{s.indeferidos}</td>
-                                                <td className="py-3.5 px-5 text-center text-amber-600 font-bold">{s.emTramitacao}</td>
-                                                <td className="py-3.5 px-5 text-center">{s.perfilSolicitantes.pessoaFisica}</td>
-                                                <td className="py-3.5 px-5 text-center">{s.perfilSolicitantes.pessoaJuridica}</td>
-                                                <td className="py-3.5 px-5 text-center">
+                                                <td className="py-3.5 px-5 font-black text-[#1254A3] tabular-nums">{s.exercicio}</td>
+                                                <td className="py-3.5 px-5 text-center font-bold tabular-nums">{s.totalRecebidos}</td>
+                                                <td className="py-3.5 px-5 text-center text-emerald-700 font-bold tabular-nums">{s.atendidos}</td>
+                                                <td className="py-3.5 px-5 text-center text-rose-700 font-bold tabular-nums">{s.indeferidos}</td>
+                                                <td className="py-3.5 px-5 text-center text-amber-600 font-bold tabular-nums">{s.emTramitacao}</td>
+                                                <td className="py-3.5 px-5 text-center tabular-nums">{s.perfilSolicitantes.pessoaFisica}</td>
+                                                <td className="py-3.5 px-5 text-center tabular-nums">{s.perfilSolicitantes.pessoaJuridica}</td>
+                                                <td className="py-3.5 px-5 text-center tabular-nums">
                                                     {s.perfilSolicitantes.anonimoNaoIdentificado || 0}
                                                 </td>
-                                                <td className="py-3.5 px-5 text-center">{s.recursos.interpostos}</td>
-                                                <td className="py-3.5 px-5 text-center">
+                                                <td className="py-3.5 px-5 text-center tabular-nums">{s.recursos.interpostos}</td>
+                                                <td className="py-3.5 px-5 text-center whitespace-nowrap tabular-nums">
                                                     {s.tempoMedioDias > 0 ? `${s.tempoMedioDias} dias` : "—"}
                                                 </td>
                                             </tr>

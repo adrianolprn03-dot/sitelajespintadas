@@ -52,7 +52,7 @@ export default function CentralNoticiasSection({ noticias = [] }: CentralNoticia
         : noticias.slice(1, 4);
 
     return (
-        <section id="central-noticias" className="max-w-[1280px] mx-auto px-4 sm:px-6 pt-12 sm:pt-16">
+        <section id="central-noticias" className="site-container pt-12 sm:pt-16">
             {/* Header da Seção */}
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
                 <div>

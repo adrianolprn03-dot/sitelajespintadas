@@ -95,7 +95,7 @@ export default async function InstitucionalPage() {
                 ]}
             />
 
-            <div className="max-w-[1240px] mx-auto px-6 py-12 space-y-12">
+            <div className="site-container py-12 space-y-12">
 
                 {/* Banner PNTP */}
                 <div className="bg-blue-950 rounded-[2.5rem] p-8 flex flex-col md:flex-row items-center gap-6 relative overflow-hidden">

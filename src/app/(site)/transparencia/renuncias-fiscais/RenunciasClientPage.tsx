@@ -79,7 +79,7 @@ export default function RenunciasClientPage({ initialData }: { initialData: Renu
                 initial="hidden"
                 animate="visible"
                 variants={containerVariants}
-                className="max-w-[1240px] mx-auto px-6 py-12 -mt-12 relative z-30"
+                className="site-container py-12 -mt-12 relative z-30"
             >
                 {/* Intro & Info Banner */}
                 <motion.div variants={itemVariants} className="bg-white/60 backdrop-blur-xl border border-orange-100 rounded-[2.5rem] p-8 mb-12 shadow-2xl shadow-orange-500/5 relative overflow-hidden group">
@@ -158,19 +158,19 @@ export default function RenunciasClientPage({ initialData }: { initialData: Renu
                                     <table className="w-full text-left">
                                         <thead>
                                             <tr className="border-b border-gray-50 text-[10px] font-black text-gray-400 uppercase tracking-widest">
-                                                <th className="px-10 py-6">Descrição</th>
-                                                <th className="px-10 py-6">Base Legal</th>
-                                                <th className="px-10 py-6 text-right">Valor Estimado</th>
+                                                <th className="px-10 py-6 text-left min-w-[260px]">Descrição</th>
+                                                <th className="px-10 py-6 text-left">Base Legal</th>
+                                                <th className="px-10 py-6 text-right whitespace-nowrap">Valor Estimado</th>
                                             </tr>
                                         </thead>
                                         <tbody className="divide-y divide-gray-50">
                                             {cat.itens.map((item) => (
-                                                <tr key={item.id} className="hover:bg-orange-50/30 transition-all group">
-                                                    <td className="px-10 py-6 text-sm font-bold text-gray-700">{item.descricao}</td>
+                                                <tr key={item.id} className="hover:bg-orange-50/30 transition-all group align-top">
+                                                    <td className="px-10 py-6 text-sm font-bold text-gray-700 min-w-[260px]">{item.descricao}</td>
                                                     <td className="px-10 py-6">
                                                         <span className="text-[10px] font-black text-gray-500 bg-gray-100 px-3 py-1.5 rounded-xl border border-gray-100">{item.baseLegal}</span>
                                                     </td>
-                                                    <td className="px-10 py-6 text-right font-black text-orange-600 text-sm">{fmt(item.valorEstimado)}</td>
+                                                    <td className="px-10 py-6 text-right whitespace-nowrap tabular-nums font-black text-orange-600 text-sm">{fmt(item.valorEstimado)}</td>
                                                 </tr>
                                             ))}
                                         </tbody>

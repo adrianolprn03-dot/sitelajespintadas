@@ -22,7 +22,7 @@ export default function AcordosFirmadosPage() {
                 ]}
             />
 
-            <div className="max-w-5xl mx-auto px-6 py-16">
+            <div className="site-container py-16">
                 <div className="bg-white rounded-[2rem] p-12 shadow-xl border border-slate-100 relative overflow-hidden">
                     <div className="absolute top-0 right-0 p-12 opacity-5 pointer-events-none">
                         <Handshake size={200} />

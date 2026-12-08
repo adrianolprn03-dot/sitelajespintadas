@@ -35,7 +35,7 @@ export default async function FAQPage() {
                 ]}
             />
 
-            <div className="max-w-[1240px] mx-auto px-6 py-16 -mt-12 relative z-30">
+            <div className="site-container py-16 -mt-12 relative z-30">
                 {/* Cabeçalho Bento de Apoio */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16">
                     <div className="md:col-span-2 bg-gradient-to-br from-blue-600 to-indigo-900 rounded-[2.5rem] p-10 text-white shadow-2xl shadow-blue-500/10 relative overflow-hidden group">

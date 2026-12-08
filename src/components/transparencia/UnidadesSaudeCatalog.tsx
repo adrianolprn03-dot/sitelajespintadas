@@ -402,16 +402,16 @@ export default function UnidadesSaudeCatalog({
                                             <table className="w-full text-left text-xs md:text-sm">
                                                 <thead className="bg-slate-50 text-slate-500 text-[11px] uppercase tracking-wider border-b border-slate-200">
                                                     <tr>
-                                                        <th className="py-3 px-4">Profissional</th>
-                                                        <th className="py-3 px-4">Cargo / Função</th>
-                                                        <th className="py-3 px-4">Especialidade</th>
-                                                        <th className="py-3 px-4">Registro Conselho</th>
-                                                        <th className="py-3 px-4">Dias e Horários</th>
+                                                        <th className="py-3 px-4 text-left">Profissional</th>
+                                                        <th className="py-3 px-4 text-left">Cargo / Função</th>
+                                                        <th className="py-3 px-4 text-left">Especialidade</th>
+                                                        <th className="py-3 px-4 text-left whitespace-nowrap">Registro Conselho</th>
+                                                        <th className="py-3 px-4 text-left">Dias e Horários</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody className="divide-y divide-slate-100">
                                                     {u.equipe.map((prof, idx) => (
-                                                        <tr key={idx} className="hover:bg-blue-50/30 transition">
+                                                        <tr key={idx} className="hover:bg-blue-50/30 transition align-top">
                                                             <td className="py-3 px-4 font-bold text-slate-900">
                                                                 {prof.nome}
                                                             </td>

@@ -362,7 +362,7 @@ export default function LicitacoesClient() {
                 initial="hidden"
                 animate="visible"
                 variants={containerVariants}
-                className="max-width-[1240px] mx-auto px-6 py-12 -mt-16 relative z-30"
+                className="site-container py-12 -mt-16 relative z-30"
             >
                 {/* Atalhos Rápidos PNTP 2026 (Dimensão 8: Critérios 8.1 a 8.7) */}
                 <motion.div variants={itemVariants} className="bg-white/95 backdrop-blur-xl rounded-2xl border border-[#e2e8f0] p-4 mb-8 shadow-sm flex flex-wrap items-center justify-between gap-3">
@@ -507,13 +507,13 @@ export default function LicitacoesClient() {
                             onExport={handleExport}
                             placeholder="Pesquisar por número, objeto, unidade compradora ou código PNCP..."
                         >
-                            <div className="flex flex-wrap gap-3 items-center">
-                                <div className="relative">
+                            <div className="flex flex-wrap gap-3 items-center w-full">
+                                <div className="relative w-full sm:w-auto max-w-full">
                                     <select
                                         aria-label="Filtrar por tipo de contratação"
                                         value={tipoContratacaoFiltro}
                                         onChange={(e) => setTipoContratacaoFiltro(e.target.value)}
-                                        className="px-4 py-2.5 bg-[#f4fbff] border border-[#e2e8f0] rounded-xl text-xs font-bold text-slate-900 outline-none focus:border-[#01b0ef]"
+                                        className="w-full sm:w-auto max-w-full px-4 py-2.5 bg-[#f4fbff] border border-[#e2e8f0] rounded-xl text-xs font-bold text-slate-900 outline-none focus:border-[#01b0ef]"
                                     >
                                         {tipoContratacaoOptions.map((opt) => (
                                             <option key={opt.value || "all"} value={opt.value}>
@@ -522,57 +522,57 @@ export default function LicitacoesClient() {
                                         ))}
                                     </select>
                                 </div>
-                                <div className="relative">
+                                <div className="relative w-full sm:w-auto max-w-full">
                                     <select
                                         aria-label="Filtrar por modalidade"
                                         value={modalidadeFiltro}
                                         onChange={(e) => setModalidadeFiltro(e.target.value)}
-                                        className="px-4 py-2.5 bg-[#f4fbff] border border-[#e2e8f0] rounded-xl text-xs font-bold text-slate-900 outline-none focus:border-[#01b0ef]"
+                                        className="w-full sm:w-auto max-w-full px-4 py-2.5 bg-[#f4fbff] border border-[#e2e8f0] rounded-xl text-xs font-bold text-slate-900 outline-none focus:border-[#01b0ef]"
                                     >
                                         <option value="">Todas as Modalidades</option>
                                         {Object.entries(modalidadeLabel).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                                     </select>
                                 </div>
-                                <div className="relative">
+                                <div className="relative w-full sm:w-auto max-w-full">
                                     <select
                                         aria-label="Filtrar por situação"
                                         value={statusFiltro}
                                         onChange={(e) => setStatusFiltro(e.target.value)}
-                                        className="px-4 py-2.5 bg-[#f4fbff] border border-[#e2e8f0] rounded-xl text-xs font-bold text-slate-900 outline-none focus:border-[#01b0ef]"
+                                        className="w-full sm:w-auto max-w-full px-4 py-2.5 bg-[#f4fbff] border border-[#e2e8f0] rounded-xl text-xs font-bold text-slate-900 outline-none focus:border-[#01b0ef]"
                                     >
                                         <option value="">Todos os Status</option>
                                         {Object.entries(statusConfig).map(([v, c]) => <option key={v} value={v}>{c.label}</option>)}
                                     </select>
                                 </div>
-                                <div className="relative">
+                                <div className="relative w-full sm:w-auto max-w-full">
                                     <select
                                         aria-label="Filtrar por unidade compradora"
                                         value={unidadeFiltro}
                                         onChange={(e) => setUnidadeFiltro(e.target.value)}
-                                        className="px-4 py-2.5 bg-[#f4fbff] border border-[#e2e8f0] rounded-xl text-xs font-bold text-slate-900 outline-none focus:border-[#01b0ef] max-w-[220px]"
+                                        className="w-full sm:w-auto max-w-full sm:max-w-[220px] px-4 py-2.5 bg-[#f4fbff] border border-[#e2e8f0] rounded-xl text-xs font-bold text-slate-900 outline-none focus:border-[#01b0ef]"
                                     >
                                         <option value="">Todas as Unidades</option>
                                         {unidadesDisponiveis.map((u) => <option key={u} value={u}>{u}</option>)}
                                     </select>
                                 </div>
-                                <div className="relative">
+                                <div className="relative w-full sm:w-auto max-w-full">
                                     <select
                                         aria-label="Filtrar por origem"
                                         value={origemFiltro}
                                         onChange={(e) => setOrigemFiltro(e.target.value)}
-                                        className="px-4 py-2.5 bg-[#f4fbff] border border-[#e2e8f0] rounded-xl text-xs font-bold text-slate-900 outline-none focus:border-[#01b0ef]"
+                                        className="w-full sm:w-auto max-w-full px-4 py-2.5 bg-[#f4fbff] border border-[#e2e8f0] rounded-xl text-xs font-bold text-slate-900 outline-none focus:border-[#01b0ef]"
                                     >
                                         <option value="">Todas as Origens (Base Única)</option>
                                         <option value="pncp">Integrados ao PNCP</option>
                                         <option value="municipal">Acervo Municipal</option>
                                     </select>
                                 </div>
-                                <div className="flex flex-wrap items-center gap-2">
+                                <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto max-w-full">
                                     <select
                                         aria-label="Tipo de data do período"
                                         value={dataTipoFiltro}
                                         onChange={(e) => setDataTipoFiltro(e.target.value as "abertura" | "publicacao")}
-                                        className="px-3 py-2.5 bg-[#f4fbff] border border-[#e2e8f0] rounded-xl text-xs font-bold text-slate-900 outline-none"
+                                        className="w-full sm:w-auto max-w-full px-3 py-2.5 bg-[#f4fbff] border border-[#e2e8f0] rounded-xl text-xs font-bold text-slate-900 outline-none"
                                     >
                                         <option value="abertura">Data de Abertura</option>
                                         <option value="publicacao">Data de Publicação</option>
@@ -582,14 +582,14 @@ export default function LicitacoesClient() {
                                         aria-label="Data inicial do período"
                                         value={dataInicioFiltro}
                                         onChange={(e) => setDataInicioFiltro(e.target.value)}
-                                        className="px-3 py-2 bg-[#f4fbff] border border-[#e2e8f0] rounded-xl text-xs font-bold text-slate-900"
+                                        className="flex-1 sm:flex-initial min-w-0 px-3 py-2 bg-[#f4fbff] border border-[#e2e8f0] rounded-xl text-xs font-bold text-slate-900"
                                     />
                                     <input
                                         type="date"
                                         aria-label="Data final do período"
                                         value={dataFimFiltro}
                                         onChange={(e) => setDataFimFiltro(e.target.value)}
-                                        className="px-3 py-2 bg-[#f4fbff] border border-[#e2e8f0] rounded-xl text-xs font-bold text-slate-900"
+                                        className="flex-1 sm:flex-initial min-w-0 px-3 py-2 bg-[#f4fbff] border border-[#e2e8f0] rounded-xl text-xs font-bold text-slate-900"
                                     />
                                 </div>
                             </div>
@@ -751,15 +751,15 @@ export default function LicitacoesClient() {
                                                 <table className="w-full text-left border-collapse text-xs">
                                                     <thead>
                                                         <tr className="bg-slate-50 border-b border-slate-200 text-[10px] font-black uppercase tracking-wider text-slate-600">
-                                                            <th className="py-3.5 px-4">#</th>
-                                                            <th className="py-3.5 px-4">Número / Processo</th>
-                                                            <th className="py-3.5 px-4">Modalidade</th>
-                                                            <th className="py-3.5 px-4">Unidade</th>
-                                                            <th className="py-3.5 px-4 min-w-[260px]">Objeto</th>
-                                                            <th className="py-3.5 px-4">Data</th>
-                                                            <th className="py-3.5 px-4">Valores</th>
-                                                            <th className="py-3.5 px-4">Situação</th>
-                                                            <th className="py-3.5 px-4 text-right">Documentos / Ações</th>
+                                                            <th className="py-3.5 px-2.5 text-left">#</th>
+                                                            <th className="py-3.5 px-2.5 text-left">Número / Processo</th>
+                                                            <th className="py-3.5 px-2.5 text-left">Modalidade</th>
+                                                            <th className="py-3.5 px-2.5 text-left">Unidade</th>
+                                                            <th className="py-3.5 px-2.5 text-left min-w-[220px]">Objeto</th>
+                                                            <th className="py-3.5 px-2.5 text-left whitespace-nowrap">Data</th>
+                                                            <th className="py-3.5 px-2.5 text-right whitespace-nowrap">Valores</th>
+                                                            <th className="py-3.5 px-2.5 text-left">Situação</th>
+                                                            <th className="py-3.5 px-2.5 text-right whitespace-nowrap">Documentos / Ações</th>
                                                         </tr>
                                                     </thead>
                                                     <tbody className="divide-y divide-slate-100">
@@ -771,8 +771,8 @@ export default function LicitacoesClient() {
                                                             const docsTotal = l._count?.pncpDocumentos || 0;
                                                             return (
                                                                 <tr key={l.id} className="hover:bg-[#f4fbff]/70 transition-colors align-top">
-                                                                    <td className="py-4 px-4 font-bold text-slate-500 tabular-nums">{seq}</td>
-                                                                    <td className="py-4 px-4 whitespace-nowrap">
+                                                                    <td className="py-4 px-2.5 font-bold text-slate-500 tabular-nums">{seq}</td>
+                                                                    <td className="py-4 px-2.5 whitespace-nowrap">
                                                                         <div className="font-black text-slate-900 text-sm">{l.numero}</div>
                                                                         <div className="text-[11px] text-slate-500 font-semibold">
                                                                             Ano {l.ano}{l.numeroProcesso && l.numeroProcesso !== l.numero ? ` · Proc. ${l.numeroProcesso}` : ""}
@@ -794,16 +794,16 @@ export default function LicitacoesClient() {
                                                                             </div>
                                                                         )}
                                                                     </td>
-                                                                    <td className="py-4 px-4 font-bold text-slate-800 max-w-[160px]">
+                                                                    <td className="py-4 px-2.5 font-bold text-slate-800 max-w-[140px]">
                                                                         {modalidadeLabel[l.modalidade] || l.modalidade}
                                                                     </td>
-                                                                    <td className="py-4 px-4 text-slate-700 font-medium max-w-[190px]">
+                                                                    <td className="py-4 px-2.5 text-slate-700 font-medium max-w-[155px]">
                                                                         {unidadeTexto}
                                                                     </td>
-                                                                    <td className="py-4 px-4 text-slate-700 max-w-[340px]" title={l.objeto}>
+                                                                    <td className="py-4 px-2.5 text-slate-700 min-w-[220px]" title={l.objeto}>
                                                                         <p className="line-clamp-3 leading-relaxed">{l.objeto}</p>
                                                                     </td>
-                                                                    <td className="py-4 px-4 whitespace-nowrap tabular-nums">
+                                                                    <td className="py-4 px-2.5 whitespace-nowrap tabular-nums">
                                                                         <div className="font-bold text-slate-900">
                                                                             {dataRef ? new Date(dataRef).toLocaleDateString("pt-BR") : "—"}
                                                                         </div>
@@ -811,7 +811,7 @@ export default function LicitacoesClient() {
                                                                             <div className="text-[10px] text-slate-500 uppercase font-bold">{dataLabel}</div>
                                                                         )}
                                                                     </td>
-                                                                    <td className="py-4 px-4 whitespace-nowrap tabular-nums">
+                                                                    <td className="py-4 px-2.5 text-right whitespace-nowrap tabular-nums">
                                                                         <div className="font-bold text-slate-900">
                                                                             {formatarMoeda(l.valorEstimado ?? l.valor)}
                                                                         </div>
@@ -821,7 +821,7 @@ export default function LicitacoesClient() {
                                                                             </div>
                                                                         )}
                                                                     </td>
-                                                                    <td className="py-4 px-4 whitespace-nowrap">
+                                                                    <td className="py-4 px-2.5 whitespace-nowrap">
                                                                         <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-black uppercase border ${statusConfig[l.status]?.cor || "bg-slate-50 text-slate-600 border-slate-200"}`}>
                                                                             {statusConfig[l.status]?.label || l.status}
                                                                         </span>
@@ -831,7 +831,7 @@ export default function LicitacoesClient() {
                                                                             </div>
                                                                         )}
                                                                     </td>
-                                                                    <td className="py-4 px-4 text-right whitespace-nowrap">
+                                                                    <td className="py-4 px-2.5 text-right whitespace-nowrap">
                                                                         <div className="flex flex-col items-end gap-1.5">
                                                                             <div className="flex items-center gap-1.5">
                                                                                 <a

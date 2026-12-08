@@ -69,9 +69,9 @@ export default function PublicEmendasPixPage() {
     }), { previsto: 0, recebido: 0, executado: 0 });
 
     return (
-        <div className="container mx-auto px-4 py-12 space-y-12">
+        <div className="site-container py-12 space-y-12">
             {/* Header */}
-            <div className="bg-gradient-to-br from-emerald-600 to-emerald-800 rounded-[2.5rem] p-12 text-white shadow-2xl relative overflow-hidden">
+            <div className="bg-gradient-to-br from-emerald-600 to-emerald-800 rounded-[2.5rem] p-6 sm:p-12 text-white shadow-2xl relative overflow-hidden">
                 <div className="relative z-10 space-y-4 max-w-3xl">
                     <div className="flex flex-wrap gap-2">
                         <div className="inline-flex items-center gap-2 px-4 py-2 bg-white/10 backdrop-blur-md rounded-full text-emerald-100 text-xs font-black uppercase tracking-widest border border-white/10">
@@ -81,7 +81,7 @@ export default function PublicEmendasPixPage() {
                             ★ Conformidade PNTP
                         </div>
                     </div>
-                    <h1 className="text-5xl md:text-6xl font-black tracking-tight">Emendas PIX</h1>
+                    <h1 className="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight">Emendas PIX</h1>
                     <p className="text-emerald-100 text-lg md:text-xl font-medium leading-relaxed opacity-90">
                         Acompanhe as Transferências Especiais (Emendas PIX) recebidas pelo município, seus autores, finalidades e a execução dos recursos.
                     </p>
@@ -96,7 +96,7 @@ export default function PublicEmendasPixPage() {
                     { label: "Total Recebido", value: totais.recebido, icon: FaFileInvoiceDollar, color: "text-emerald-500" },
                     { label: "Total Executado", value: totais.executado, icon: FaScaleBalanced, color: "text-blue-500" },
                 ].map((stat, idx) => (
-                    <div key={idx} className="bg-white p-8 rounded-[2rem] border border-gray-100 shadow-sm hover:shadow-xl transition-all duration-500 group">
+                    <div key={idx} className="min-w-0 bg-white p-6 lg:p-8 rounded-[2rem] border border-gray-100 shadow-sm hover:shadow-xl transition-all duration-500 group">
                         <div className="flex items-start justify-between mb-4">
                             <div className={`p-4 rounded-2xl bg-gray-50 group-hover:bg-emerald-50 transition-colors ${stat.color}`}>
                                 <stat.icon className="text-2xl" />
@@ -104,7 +104,7 @@ export default function PublicEmendasPixPage() {
                             <span className="text-[10px] font-black text-gray-300 uppercase tracking-widest">Consolidado</span>
                         </div>
                         <h3 className="text-gray-500 text-sm font-bold uppercase tracking-widest mb-1">{stat.label}</h3>
-                        <p className={`text-3xl font-black tracking-tight ${stat.color}`}>
+                        <p className={`text-xl lg:text-3xl font-black tracking-tight break-words ${stat.color}`}>
                             {stat.value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
                         </p>
                     </div>
@@ -150,9 +150,9 @@ export default function PublicEmendasPixPage() {
                     <table className="w-full text-left">
                         <thead>
                             <tr className="bg-gray-50/50 text-gray-400 text-[10px] font-black uppercase tracking-widest border-b border-gray-100">
-                                <th className="px-8 py-6">Ano / Autor</th>
-                                <th className="px-8 py-6">Objeto / Finalidade</th>
-                                <th className="px-8 py-6 text-right">Valores</th>
+                                <th className="px-8 py-6 text-left">Ano / Autor</th>
+                                <th className="px-8 py-6 text-left min-w-[260px]">Objeto / Finalidade</th>
+                                <th className="px-8 py-6 text-right whitespace-nowrap">Valores</th>
                                 <th className="px-8 py-6 text-center">Situação</th>
                             </tr>
                         </thead>
@@ -177,7 +177,7 @@ export default function PublicEmendasPixPage() {
                                 </tr>
                             ) : (
                                 filtered.map((item) => (
-                                    <tr key={item.id} className="hover:bg-gray-50/50 transition-all duration-300 group">
+                                    <tr key={item.id} className="hover:bg-gray-50/50 transition-all duration-300 group align-top">
                                         <td className="px-8 py-8">
                                             <div className="flex items-center gap-4">
                                                 <div className="w-12 h-12 bg-emerald-50 rounded-2xl flex items-center justify-center text-emerald-600 font-black text-xs shrink-0 group-hover:scale-110 transition-transform">
@@ -205,7 +205,7 @@ export default function PublicEmendasPixPage() {
                                                 </div>
                                             </div>
                                         </td>
-                                        <td className="px-8 py-8 max-w-md">
+                                        <td className="px-8 py-8 min-w-[260px]">
                                             <p className="text-gray-600 text-sm font-medium leading-relaxed line-clamp-3">
                                                 {item.objeto}
                                             </p>
@@ -238,7 +238,7 @@ export default function PublicEmendasPixPage() {
                                                 )}
                                             </div>
                                         </td>
-                                        <td className="px-8 py-8 text-right space-y-2">
+                                        <td className="px-8 py-8 text-right whitespace-nowrap tabular-nums space-y-2">
                                             <div className="space-y-0.5">
                                                 <div className="text-[9px] font-black text-gray-400 uppercase tracking-widest">Recebido</div>
                                                 <div className="text-lg font-black text-emerald-600">

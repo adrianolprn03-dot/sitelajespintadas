@@ -61,8 +61,8 @@ export default function TabelaDiariasPage() {
             />
 
             {/* Sub-header de Destaque PNTP */}
-            <div className="bg-white border-b border-[#DDE3EA] py-3.5 px-4 sm:px-6 shadow-xs">
-                <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div className="bg-white border-b border-[#DDE3EA] py-3.5 shadow-xs">
+                <div className="site-container flex flex-wrap items-center justify-between gap-3 text-xs">
                     <div className="flex items-center gap-2 font-bold text-[#12304A]">
                         <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
                         <span>Critério PNTP 2026 (ATRICON)</span>
@@ -87,7 +87,7 @@ export default function TabelaDiariasPage() {
                 </div>
             </div>
 
-            <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+            <main className="site-container py-8 space-y-6">
                 
                 {/* 1. SELETOR DE ANOS (2021 a 2026) */}
                 <div className="bg-white rounded-2xl border border-[#DDE3EA] p-4 sm:p-5 shadow-sm">
@@ -244,36 +244,36 @@ export default function TabelaDiariasPage() {
                         <table className="w-full text-left text-xs border-collapse">
                             <thead>
                                 <tr className="bg-[#1254A3] text-white font-extrabold uppercase tracking-wider text-[11px]">
-                                    <th className="py-4 px-4 sm:px-6">Cargo ou Função</th>
-                                    <th className="py-4 px-3 sm:px-4 text-center">Natal, Caicó ou Mossoró</th>
-                                    <th className="py-4 px-3 sm:px-4 text-center">Demais Cidades (RN)</th>
-                                    <th className="py-4 px-3 sm:px-4 text-center">Outros Estados</th>
-                                    <th className="py-4 px-3 sm:px-4 text-center">Brasília / DF</th>
-                                    <th className="py-4 px-3 sm:px-4 text-center bg-[#0d4282]">Exterior / Internacional</th>
+                                    <th className="py-4 px-4 sm:px-6 text-left">Cargo ou Função</th>
+                                    <th className="py-4 px-3 sm:px-4 text-right whitespace-nowrap">Natal, Caicó ou Mossoró</th>
+                                    <th className="py-4 px-3 sm:px-4 text-right whitespace-nowrap">Demais Cidades (RN)</th>
+                                    <th className="py-4 px-3 sm:px-4 text-right whitespace-nowrap">Outros Estados</th>
+                                    <th className="py-4 px-3 sm:px-4 text-right whitespace-nowrap">Brasília / DF</th>
+                                    <th className="py-4 px-3 sm:px-4 text-right whitespace-nowrap bg-[#0d4282]">Exterior / Internacional</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-[#DDE3EA]">
                                 {registroAtual.valores.map((v, idx) => (
                                     <tr 
                                         key={v.cargo} 
-                                        className={`hover:bg-blue-50/50 transition-colors ${idx % 2 === 0 ? "bg-white" : "bg-[#F8FAFC]"}`}
+                                        className={`hover:bg-blue-50/50 transition-colors align-top ${idx % 2 === 0 ? "bg-white" : "bg-[#F8FAFC]"}`}
                                     >
                                         <td className="py-3.5 px-4 sm:px-6 font-bold text-[#12304A]">
                                             {v.cargo}
                                         </td>
-                                        <td className="py-3.5 px-3 sm:px-4 text-center font-bold text-[#1254A3]">
+                                        <td className="py-3.5 px-3 sm:px-4 text-right whitespace-nowrap tabular-nums font-bold text-[#1254A3]">
                                             {formatCurrency(v.estadual)}
                                         </td>
-                                        <td className="py-3.5 px-3 sm:px-4 text-center font-semibold text-[#12304A]">
+                                        <td className="py-3.5 px-3 sm:px-4 text-right whitespace-nowrap tabular-nums font-semibold text-[#12304A]">
                                             {formatCurrency(v.interior)}
                                         </td>
-                                        <td className="py-3.5 px-3 sm:px-4 text-center font-semibold text-[#12304A]">
+                                        <td className="py-3.5 px-3 sm:px-4 text-right whitespace-nowrap tabular-nums font-semibold text-[#12304A]">
                                             {formatCurrency(v.outrosEstados)}
                                         </td>
-                                        <td className="py-3.5 px-3 sm:px-4 text-center font-black text-emerald-700 bg-emerald-50/40">
+                                        <td className="py-3.5 px-3 sm:px-4 text-right whitespace-nowrap tabular-nums font-black text-emerald-700 bg-emerald-50/40">
                                             {formatCurrency(v.brasilia)}
                                         </td>
-                                        <td className="py-3.5 px-3 sm:px-4 text-center text-[10px] font-bold text-amber-800 bg-amber-50/50">
+                                        <td className="py-3.5 px-3 sm:px-4 text-right whitespace-nowrap text-[10px] font-bold text-amber-800 bg-amber-50/50">
                                             <span className="inline-block px-2 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-200">
                                                 {v.internacional}
                                             </span>

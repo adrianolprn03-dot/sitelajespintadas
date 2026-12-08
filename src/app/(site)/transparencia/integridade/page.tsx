@@ -103,7 +103,7 @@ export default function IntegridadePage() {
                 initial="hidden"
                 animate="visible"
                 variants={containerVariants}
-                className="max-width-[1240px] mx-auto px-6 py-12 -mt-16 relative z-30"
+                className="site-container py-12 -mt-16 relative z-30"
             >
                 {/* Intro Section - Diamond Standard Bento */}
                 <motion.div variants={itemVariants} className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-16 items-stretch">
@@ -225,15 +225,15 @@ export default function IntegridadePage() {
                             <table className="w-full text-left border-collapse">
                                 <thead>
                                     <tr className="bg-slate-50/50 border-b border-slate-50">
-                                        <th className="px-10 py-8 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Objetivo / Ação Institucional</th>
+                                        <th className="px-10 py-8 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] text-left min-w-[260px]">Objetivo / Ação Institucional</th>
                                         <th className="px-10 py-8 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] text-center">Referência</th>
                                         <th className="px-10 py-8 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] text-right">Status Atual</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-50">
                                     {acoes.map((a, i) => (
-                                        <tr key={i} className="group hover:bg-slate-50/30 transition-colors">
-                                            <td className="px-10 py-6">
+                                        <tr key={i} className="group hover:bg-slate-50/30 transition-colors align-top">
+                                            <td className="px-10 py-6 min-w-[260px]">
                                                 <div className="flex items-center gap-6">
                                                     <div className={`w-8 h-8 rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform ${a.status === 'concluido' ? 'bg-emerald-50 text-emerald-500' : 'bg-slate-50 text-slate-300'}`}>
                                                         {a.status === 'concluido' ? <FaCircleCheck size={16} /> : <FaBolt size={14} />}

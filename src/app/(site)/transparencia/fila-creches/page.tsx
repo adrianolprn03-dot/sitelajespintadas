@@ -155,7 +155,7 @@ export default function FilaCrechesPage() {
                 ]}
             />
 
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+            <div className="site-container py-8 space-y-8">
                 {/* Banner de Conformidade PNTP */}
                 <BannerPNTP
                     criterio="19.2"
@@ -404,26 +404,26 @@ export default function FilaCrechesPage() {
                                     <table className="w-full text-left text-sm">
                                         <thead>
                                             <tr className="bg-gray-50 text-gray-500 text-xs font-bold uppercase tracking-wider border-b border-gray-200">
-                                                <th className="py-4 px-4">Posição</th>
-                                                <th className="py-4 px-4">Protocolo</th>
-                                                <th className="py-4 px-4">Iniciais</th>
-                                                <th className="py-4 px-4">Unidade Solicitada</th>
-                                                <th className="py-4 px-4">Etapa/Turma</th>
-                                                <th className="py-4 px-4">Critério Prioridade</th>
-                                                <th className="py-4 px-4">Data Inscrição</th>
-                                                <th className="py-4 px-4">Status</th>
+                                                <th className="py-4 px-4 text-left">Posição</th>
+                                                <th className="py-4 px-4 text-left">Protocolo</th>
+                                                <th className="py-4 px-4 text-left">Iniciais</th>
+                                                <th className="py-4 px-4 text-left">Unidade Solicitada</th>
+                                                <th className="py-4 px-4 text-left">Etapa/Turma</th>
+                                                <th className="py-4 px-4 text-left min-w-[240px]">Critério Prioridade</th>
+                                                <th className="py-4 px-4 text-left whitespace-nowrap">Data Inscrição</th>
+                                                <th className="py-4 px-4 text-left">Status</th>
                                             </tr>
                                         </thead>
                                         <tbody className="divide-y divide-gray-100">
                                             {itensFiltrados.map((item) => (
-                                                <tr key={item.id} className="hover:bg-gray-50 transition-colors">
-                                                    <td className="py-4 px-4 font-black text-[#1254A3]">#{item.posicaoFila}</td>
-                                                    <td className="py-4 px-4 font-mono font-bold text-gray-800">{item.protocoloAnonimizado}</td>
+                                                <tr key={item.id} className="hover:bg-gray-50 transition-colors align-top">
+                                                    <td className="py-4 px-4 font-black text-[#1254A3] tabular-nums">#{item.posicaoFila}</td>
+                                                    <td className="py-4 px-4 font-mono font-bold text-gray-800 whitespace-nowrap">{item.protocoloAnonimizado}</td>
                                                     <td className="py-4 px-4 font-semibold text-gray-700">{item.iniciaisCrianca}</td>
                                                     <td className="py-4 px-4 text-gray-700">{item.unidadeEscolar}</td>
                                                     <td className="py-4 px-4 text-gray-700">{item.turmaEtapa}</td>
-                                                    <td className="py-4 px-4 text-xs text-gray-600">{item.criterioPrioridade}</td>
-                                                    <td className="py-4 px-4 text-xs text-gray-600">
+                                                    <td className="py-4 px-4 text-xs text-gray-600 min-w-[240px]">{item.criterioPrioridade}</td>
+                                                    <td className="py-4 px-4 text-xs text-gray-600 whitespace-nowrap tabular-nums">
                                                         {new Date(item.dataInscricao).toLocaleDateString("pt-BR")}
                                                     </td>
                                                     <td className="py-4 px-4">

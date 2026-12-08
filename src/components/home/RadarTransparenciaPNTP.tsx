@@ -62,7 +62,7 @@ export default function RadarTransparenciaPNTP() {
     ];
 
     return (
-        <section className="max-w-[1280px] mx-auto px-4 sm:px-6 pt-14 sm:pt-20">
+        <section className="site-container pt-14 sm:pt-20">
             <div className="bg-gradient-to-br from-[#002654] via-[#003B73] to-[#001D3D] rounded-2xl sm:rounded-[30px] p-6 sm:p-10 text-white relative overflow-hidden shadow-2xl border border-blue-900/40">
                 {/* Elementos Decorativos de Fundo */}
                 <div className="absolute top-0 right-0 -mr-20 -mt-20 w-80 h-80 rounded-full bg-blue-500/10 blur-3xl pointer-events-none" />

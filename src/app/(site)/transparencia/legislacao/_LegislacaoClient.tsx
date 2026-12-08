@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useEffect, useMemo, useCallback } from "react";
-import { 
-    FaFilePdf, FaMagnifyingGlass, FaCalendarDays, FaDownload, 
+import {
+    FaFilePdf, FaMagnifyingGlass, FaCalendarDays, FaDownload,
     FaEye, FaXmark, FaGavel, FaFileSignature, FaScroll, FaFileLines, FaScaleBalanced,
     FaFileExcel, FaFileCsv, FaArrowDownShortWide, FaArrowUpWideShort
 } from "react-icons/fa6";
@@ -205,12 +205,14 @@ const tipoInfo: Record<string, { label: string; icon: any }> = {
     "PPA": { label: "PPA", icon: FaFileLines },
 };
 
-export default function LegislacaoClient({ 
-    initialTipo = "", 
-    hideTipoFilter = false 
-}: { 
-    initialTipo?: string; 
-    hideTipoFilter?: boolean; 
+export default function LegislacaoClient({
+    initialTipo = "",
+    hideTipoFilter = false,
+    embedded = false
+}: {
+    initialTipo?: string;
+    hideTipoFilter?: boolean;
+    embedded?: boolean;
 }) {
     const [leis, setLeis] = useState<Legislacao[]>([]);
     const [loading, setLoading] = useState(true);
@@ -225,11 +227,11 @@ export default function LegislacaoClient({
     const fetchLeis = useCallback(async () => {
         setLoading(true);
         try {
-            const query = new URLSearchParams({ 
+            const query = new URLSearchParams({
                 limit: "5000"
             });
             if (tipoFiltro && tipoFiltro !== "TODOS") query.append("tipo", tipoFiltro);
-            
+
             const res = await fetch(`/api/legislacao?${query.toString()}`);
             if (res.ok) {
                 const data = await res.json();
@@ -259,7 +261,7 @@ export default function LegislacaoClient({
         const buscaLower = buscaFiltro.toLowerCase().trim();
         return processedLeis.filter(item => {
             const matchesSearch = !buscaLower ||
-                item.ementa.toLowerCase().includes(buscaLower) || 
+                item.ementa.toLowerCase().includes(buscaLower) ||
                 item.numero.toLowerCase().includes(buscaLower);
             const matchesAno = anoFiltro === null || item.meta.year === anoFiltro;
             const matchesMes = mesFiltro === null || item.meta.month === mesFiltro;
@@ -325,8 +327,8 @@ export default function LegislacaoClient({
     const hasActiveFilters = Boolean(buscaFiltro || anoFiltro || mesFiltro !== null || (tipoFiltro !== "TODOS" && !hideTipoFilter));
 
     return (
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-6 pb-20 font-['Montserrat',sans-serif]">
-            
+        <div className={embedded ? "w-full font-['Montserrat',sans-serif]" : "site-container pt-6 pb-20 font-['Montserrat',sans-serif]"}>
+
             {/* Stats Cards */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
                 <div className="bg-white p-6 rounded-2xl shadow-sm border border-[#DDE3EA] flex items-center justify-between">
@@ -362,7 +364,7 @@ export default function LegislacaoClient({
 
             {/* ═══════ PAINEL DE FILTROS (MÊS, ANO, BUSCA, ORDENAÇÃO) ═══════ */}
             <div className="bg-white rounded-2xl border border-[#DDE3EA] shadow-sm mb-8">
-                
+
                 {/* Abas de Tipo (se não estiver escondido) */}
                 {!hideTipoFilter && (
                     <div className="px-5 pt-5 pb-0">
@@ -379,11 +381,10 @@ export default function LegislacaoClient({
                                 <button
                                     key={tab.id}
                                     onClick={() => setTipoFiltro(tab.id)}
-                                    className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                                        tipoFiltro === tab.id
+                                    className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${tipoFiltro === tab.id
                                         ? "bg-[#1254A3] text-white shadow-sm"
                                         : "bg-[#F5F7FA] text-[#5B738B] hover:bg-slate-200 hover:text-[#12304A]"
-                                    }`}
+                                        }`}
                                 >
                                     {tab.label}
                                 </button>
@@ -393,10 +394,10 @@ export default function LegislacaoClient({
                 )}
 
                 {/* Linha com Busca + Filtro de Ano + Filtro de Mês + Alternar Ordem + Exportação */}
-                <div className="p-5 flex flex-col md:flex-row gap-3 items-stretch md:items-center">
-                    
+                <div className="p-5 flex flex-col lg:flex-row lg:flex-wrap gap-3 items-stretch lg:items-center">
+
                     {/* Campo de Busca */}
-                    <div className="relative flex-1">
+                    <div className="relative flex-1 min-w-0 lg:min-w-[240px]">
                         <FaMagnifyingGlass className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={13} />
                         <input
                             type="text"
@@ -572,7 +573,7 @@ export default function LegislacaoClient({
                                     }
 
                                     // 3. Fallback alfabético de string
-                                    return ordem === "desc" 
+                                    return ordem === "desc"
                                         ? b.numero.localeCompare(a.numero, undefined, { numeric: true, sensitivity: 'base' })
                                         : a.numero.localeCompare(b.numero, undefined, { numeric: true, sensitivity: 'base' });
                                 });
@@ -585,7 +586,7 @@ export default function LegislacaoClient({
                                     className="space-y-6"
                                 >
                                     {/* Cabeçalho do Exercício / Ano */}
-                                    <div className="flex items-center gap-4">
+                                    <div className="flex flex-wrap items-center gap-3 sm:gap-4">
                                         <div className="flex items-center gap-3">
                                             <div className="w-10 h-10 bg-[#1254A3] text-white rounded-xl flex items-center justify-center font-black text-sm shadow-sm">
                                                 <FaCalendarDays size={14} />
@@ -608,16 +609,16 @@ export default function LegislacaoClient({
                                                     initial={{ opacity: 0, y: 16 }}
                                                     animate={{ opacity: 1, y: 0 }}
                                                     transition={{ delay: idx * 0.02 }}
-                                                    className="group bg-white rounded-2xl border border-[#DDE3EA] hover:border-[#1254A3]/50 shadow-sm transition-all duration-200 flex flex-col justify-between overflow-hidden"
+                                                    className="group min-w-0 bg-white rounded-2xl border border-[#DDE3EA] hover:border-[#1254A3]/50 shadow-sm transition-all duration-200 flex flex-col justify-between overflow-hidden"
                                                 >
                                                     {/* Card body */}
-                                                    <div className="p-6 flex-1">
-                                                        <div className="flex justify-between items-start mb-4">
-                                                            <div className="flex flex-col">
+                                                    <div className="p-6 flex-1 min-w-0">
+                                                        <div className="flex justify-between items-start gap-3 mb-4">
+                                                            <div className="flex flex-col min-w-0">
                                                                 <span className="text-[10px] font-bold text-[#1254A3] bg-blue-50 px-2.5 py-1 rounded-md border border-blue-200 uppercase tracking-wider mb-2 w-fit">
                                                                     {info.label}
                                                                 </span>
-                                                                <h4 className="text-xl font-black text-[#12304A] group-hover:text-[#1254A3] transition-colors duration-200">
+                                                                <h4 className="text-xl font-black text-[#12304A] group-hover:text-[#1254A3] transition-colors duration-200 break-words">
                                                                     Nº {l.numero}
                                                                 </h4>
                                                             </div>
@@ -625,8 +626,8 @@ export default function LegislacaoClient({
                                                                 <FaFilePdf size={16} />
                                                             </div>
                                                         </div>
-                                                        
-                                                        <p className="text-xs font-medium text-[#5B738B] leading-relaxed mb-4 line-clamp-4 group-hover:text-[#12304A] transition-colors" title={l.ementa}>
+
+                                                        <p className="text-xs font-medium text-[#5B738B] leading-relaxed mb-4 line-clamp-4 break-words group-hover:text-[#12304A] transition-colors" title={l.ementa}>
                                                             {l.ementa}
                                                         </p>
 
@@ -634,8 +635,8 @@ export default function LegislacaoClient({
                                                         <div className="flex items-center gap-2 mt-auto pt-2">
                                                             <FaCalendarDays size={12} className="text-slate-400 shrink-0" />
                                                             <span className="text-xs font-semibold text-[#5B738B]">
-                                                                {l.meta.displayDate.startsWith("Exercício") 
-                                                                    ? l.meta.displayDate 
+                                                                {l.meta.displayDate.startsWith("Exercício")
+                                                                    ? l.meta.displayDate
                                                                     : `Publicado em ${l.meta.displayDate}`
                                                                 }
                                                             </span>
@@ -684,7 +685,7 @@ export default function LegislacaoClient({
             </div>
 
             <div className="mt-20">
-                <BannerPNTP />
+                <BannerPNTP contained={!embedded} />
             </div>
 
             {/* ═══════ MODAL PDF VIEWER ═══════ */}

@@ -25,7 +25,7 @@ export default function SecretariasCarousel({ secretarias }: { secretarias: Secr
 
     return (
         <section className="py-20 bg-white border-y border-gray-100">
-            <div className="max-w-[1300px] mx-auto px-6">
+            <div className="site-container">
 
                 {/* Header & Controls */}
                 <div className="flex flex-col md:flex-row items-start md:items-center justify-between mb-10 gap-6">

@@ -62,7 +62,7 @@ export default function OuvidoriaPage() {
                 ]}
             />
 
-            <div className="max-w-[1240px] mx-auto px-6 py-12">
+            <div className="site-container py-12">
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
 
                     {/* ====== COLUNA PRINCIPAL: Formulário ====== */}

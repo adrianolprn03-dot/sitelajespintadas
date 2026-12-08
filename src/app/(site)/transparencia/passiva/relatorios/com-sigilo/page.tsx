@@ -172,7 +172,7 @@ export default function SICRelatoriosClassificadosPage() {
                 ]}
             />
 
-            <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
+            <main className="site-container py-10 space-y-6">
                 <BannerPNTP
                     criterio="Art. 30, Inciso II e Art. 24 da LAI"
                     requisito="Rol das informações classificadas em cada grau de sigilo com assunto, categoria, dispositivo legal e respectivo prazo de restrição"
@@ -430,17 +430,17 @@ export default function SICRelatoriosClassificadosPage() {
                             <table className="w-full text-left border-collapse text-sm">
                                 <thead className="bg-gray-50 text-[11px] font-black uppercase text-gray-500 border-b border-gray-200">
                                     <tr>
-                                        <th className="py-3.5 px-5">Código / Protocolo</th>
-                                        <th className="py-3.5 px-5">Assunto da Informação</th>
-                                        <th className="py-3.5 px-5">Categoria / Órgão</th>
+                                        <th className="py-3.5 px-5 text-left">Código / Protocolo</th>
+                                        <th className="py-3.5 px-5 text-left min-w-[240px]">Assunto da Informação</th>
+                                        <th className="py-3.5 px-5 text-left">Categoria / Órgão</th>
                                         <th className="py-3.5 px-5 text-center">Grau de Sigilo</th>
-                                        <th className="py-3.5 px-5">Dispositivo Legal Fundamentador</th>
-                                        <th className="py-3.5 px-5">Prazo da Classificação</th>
+                                        <th className="py-3.5 px-5 text-left">Dispositivo Legal Fundamentador</th>
+                                        <th className="py-3.5 px-5 text-left whitespace-nowrap">Prazo da Classificação</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-gray-100">
                                     {filtered.map((item) => (
-                                        <tr key={item.id} className="hover:bg-blue-50/30 transition-colors">
+                                        <tr key={item.id} className="hover:bg-blue-50/30 transition-colors align-top">
                                             <td className="py-4 px-5 font-mono text-xs font-bold text-[#1254A3] whitespace-nowrap">
                                                 {item.documentoUrl ? (
                                                     <Link
@@ -457,7 +457,7 @@ export default function SICRelatoriosClassificadosPage() {
                                                     {item.isDocumentoInterno ? "Documento Classificado" : "Pedido e-SIC"}
                                                 </span>
                                             </td>
-                                            <td className="py-4 px-5 text-xs text-gray-800 font-medium max-w-sm">
+                                            <td className="py-4 px-5 text-xs text-gray-800 font-medium min-w-[240px]">
                                                 <div className="flex items-start gap-2">
                                                     <FaFileAlt className="text-gray-400 mt-0.5 shrink-0" />
                                                     <span>{item.assunto}</span>

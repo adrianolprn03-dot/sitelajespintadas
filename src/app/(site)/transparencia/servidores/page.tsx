@@ -110,17 +110,17 @@ export default function ServidoresHub() {
                 initial="hidden"
                 animate="visible"
                 variants={containerVariants}
-                className="max-width-[1240px] mx-auto px-6 py-12 -mt-20 relative z-30"
+                className="site-container py-12 -mt-20 relative z-30"
             >
                 {/* Featured Highlight Section */}
                 <motion.div variants={itemVariants} className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-16 items-stretch">
                     
                     {/* Primary Bento Box - Portal Info */}
-                    <div className="lg:col-span-2 bg-slate-900 rounded-[3rem] p-10 shadow-2xl shadow-slate-900/20 text-white relative overflow-hidden group border border-slate-800">
+                    <div className="lg:col-span-2 bg-slate-900 rounded-[3rem] p-6 sm:p-10 shadow-2xl shadow-slate-900/20 text-white relative overflow-hidden group border border-slate-800">
                         <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-blue-600/10 rounded-full blur-[120px] -mr-40 -mt-40 group-hover:bg-blue-600/20 transition-all duration-700" />
                         <div className="relative z-10 flex flex-col justify-between h-full">
                             <div>
-                                <div className="flex items-center gap-4 mb-10">
+                                <div className="flex flex-wrap items-center gap-3 sm:gap-4 mb-10">
                                     <div className="px-4 py-2 bg-white/5 rounded-2xl border border-white/10 backdrop-blur-md">
                                         <div className="flex items-center gap-2">
                                             <div className="w-2 h-2 rounded-full bg-blue-400 animate-pulse" />
@@ -134,7 +134,7 @@ export default function ServidoresHub() {
                                         </div>
                                     </div>
                                 </div>
-                                <h1 className="text-5xl font-black tracking-tighter leading-[0.9] mb-6 uppercase">
+                                <h1 className="text-3xl sm:text-5xl font-black tracking-tighter leading-[0.9] mb-6 uppercase">
                                     Ativos e <br/> <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-indigo-400 italic">Vencimentos</span>
                                 </h1>
                                 <p className="text-white/40 font-medium text-lg leading-relaxed max-w-xl">
@@ -201,7 +201,7 @@ export default function ServidoresHub() {
                                 href={finalHref} 
                                 target={isExternal ? "_blank" : undefined}
                                 rel={isExternal ? "noopener noreferrer" : undefined}
-                                className="flex flex-col h-full bg-white rounded-[2.5rem] p-10 shadow-xl shadow-slate-200/40 border border-slate-100/50 hover:border-blue-400 hover:shadow-2xl hover:shadow-blue-500/10 transition-all duration-500 overflow-hidden group">
+                                className="relative flex flex-col h-full bg-white rounded-[2.5rem] p-6 sm:p-10 shadow-xl shadow-slate-200/40 border border-slate-100/50 hover:border-blue-400 hover:shadow-2xl hover:shadow-blue-500/10 transition-all duration-500 overflow-hidden group">
                                 <div className="flex justify-between items-start mb-12">
                                     <div className={`w-16 h-16 rounded-[1.5rem] flex items-center justify-center transition-all duration-500 shadow-lg group-hover:rotate-6 group-hover:scale-110 ${
                                         link.color === 'emerald' ? 'bg-emerald-500 text-white shadow-emerald-500/20' :

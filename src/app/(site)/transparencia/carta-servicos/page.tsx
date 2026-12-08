@@ -30,7 +30,7 @@ export default async function CartaServicosTransparencyPage() {
                 ]}
             />
 
-            <div className="max-w-[1240px] mx-auto px-6 py-16">
+            <div className="site-container py-16">
                 <div className="flex justify-between items-center mb-10">
                     <h2 className="text-sm font-black text-gray-400 uppercase tracking-[0.2em]">Serviços Disponíveis</h2>
                     <ExportButtons data={servicos} filename="carta_servicos_lajes_pintadas" />

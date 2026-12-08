@@ -73,7 +73,7 @@ async function NoticiaLoader({ slug }: { slug: string }) {
                 ]}
             />
 
-            <div className="max-w-[1240px] mx-auto px-4 sm:px-6 -mt-10 relative z-20">
+            <div className="site-container -mt-10 relative z-20">
                 {/* Botão de Voltar */}
                 <div className="mb-6">
                     <Link

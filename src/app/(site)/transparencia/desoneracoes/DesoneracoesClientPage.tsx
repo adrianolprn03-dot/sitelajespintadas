@@ -49,7 +49,7 @@ export default function DesoneracoesClientPage({ initialData }: { initialData: D
                 ]}
             />
 
-            <div className="max-w-[1240px] mx-auto px-6 py-12">
+            <div className="site-container py-12">
                 {/* Aviso Legal */}
                 <div className="bg-teal-50 border border-teal-100 rounded-[2rem] p-6 mb-10 flex items-start gap-4 shadow-sm">
                     <FaInfoCircle className="text-teal-500 mt-1 shrink-0" size={20} />
@@ -102,10 +102,10 @@ export default function DesoneracoesClientPage({ initialData }: { initialData: D
                         <table className="w-full text-left">
                             <thead>
                                 <tr className="bg-gray-50/50 border-b border-gray-100 text-[10px] font-black text-gray-400 uppercase tracking-widest">
-                                    <th className="px-8 py-5">Tipo de Benefício</th>
-                                    <th className="px-8 py-5">Beneficiários</th>
-                                    <th className="px-8 py-5">Fundamento Legal</th>
-                                    <th className="px-8 py-5 text-right">Valor Estimado</th>
+                                    <th className="px-8 py-5 text-left">Tipo de Benefício</th>
+                                    <th className="px-8 py-5 text-left">Beneficiários</th>
+                                    <th className="px-8 py-5 text-left">Fundamento Legal</th>
+                                    <th className="px-8 py-5 text-right whitespace-nowrap">Valor Estimado</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-gray-50">
@@ -115,7 +115,7 @@ export default function DesoneracoesClientPage({ initialData }: { initialData: D
                                     </tr>
                                 ) : (
                                     filteredItems.map((d) => (
-                                        <tr key={d.id} className="hover:bg-teal-50/20 transition-colors group">
+                                        <tr key={d.id} className="hover:bg-teal-50/20 transition-colors group align-top">
                                             <td className="px-8 py-5">
                                                 <div className="flex items-center gap-3">
                                                     <div className="w-8 h-8 bg-teal-50 text-teal-600 rounded-xl flex items-center justify-center shrink-0">
@@ -132,7 +132,7 @@ export default function DesoneracoesClientPage({ initialData }: { initialData: D
                                                     <FaFile size={10} className="text-gray-400" /> {d.fundamentoLegal}
                                                 </div>
                                             </td>
-                                            <td className="px-8 py-5 text-right">
+                                            <td className="px-8 py-5 text-right whitespace-nowrap tabular-nums">
                                                 <span className="font-black text-teal-600 text-sm">{fmt(d.valorRenunciado)}</span>
                                             </td>
                                         </tr>

@@ -21,8 +21,8 @@ export default function RegulamentacaoDiariasPage() {
             />
 
             {/* Sub-header de Navegação PNTP */}
-            <div className="bg-white border-b border-[#DDE3EA] py-3.5 px-4 sm:px-6 shadow-xs">
-                <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div className="bg-white border-b border-[#DDE3EA] py-3.5 shadow-xs">
+                <div className="site-container flex flex-wrap items-center justify-between gap-3 text-xs">
                     <div className="flex items-center gap-2 font-bold text-[#12304A]">
                         <span className="w-2.5 h-2.5 rounded-full bg-[#F39A32]" />
                         <span>Critério PNTP 2026 (ATRICON)</span>
@@ -40,7 +40,7 @@ export default function RegulamentacaoDiariasPage() {
                 </div>
             </div>
 
-            <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-8">
+            <main className="site-container py-8 space-y-8">
                 
                 {/* 1. CARDS DE DESTAQUE INSTITUCIONAL */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">

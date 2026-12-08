@@ -354,29 +354,29 @@ export default function CentralRegulacaoClient({
                         <table className="w-full text-left text-xs md:text-sm">
                             <thead className="bg-slate-50 text-slate-500 text-[11px] uppercase tracking-wider border-b border-slate-200">
                                 <tr>
-                                    <th className="py-3 px-4">Ordem</th>
-                                    <th className="py-3 px-4">Protocolo</th>
-                                    <th className="py-3 px-4">Iniciais</th>
-                                    <th className="py-3 px-4">Tipo de Fila</th>
-                                    <th className="py-3 px-4">Especialidade / Exame</th>
-                                    <th className="py-3 px-4">Data Solicitação</th>
-                                    <th className="py-3 px-4">Prioridade</th>
-                                    <th className="py-3 px-4">Status</th>
+                                    <th className="py-3 px-4 text-left">Ordem</th>
+                                    <th className="py-3 px-4 text-left">Protocolo</th>
+                                    <th className="py-3 px-4 text-left">Iniciais</th>
+                                    <th className="py-3 px-4 text-left">Tipo de Fila</th>
+                                    <th className="py-3 px-4 text-left min-w-[220px]">Especialidade / Exame</th>
+                                    <th className="py-3 px-4 text-left whitespace-nowrap">Data Solicitação</th>
+                                    <th className="py-3 px-4 text-left">Prioridade</th>
+                                    <th className="py-3 px-4 text-left">Status</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-100">
                                 {todosProtocolos.map((p, idx) => (
-                                    <tr key={`${p.protocolo}-${idx}`} className="hover:bg-slate-50">
-                                        <td className="py-3 px-4 font-bold text-slate-700">#{idx + 1}</td>
-                                        <td className="py-3 px-4 font-mono font-bold text-rose-700">
+                                    <tr key={`${p.protocolo}-${idx}`} className="hover:bg-slate-50 align-top">
+                                        <td className="py-3 px-4 font-bold text-slate-700 tabular-nums">#{idx + 1}</td>
+                                        <td className="py-3 px-4 font-mono font-bold text-rose-700 whitespace-nowrap">
                                             {p.protocolo}
                                         </td>
                                         <td className="py-3 px-4 font-semibold">{p.iniciais || "-"}</td>
                                         <td className="py-3 px-4 text-slate-600">{p.categoria}</td>
-                                        <td className="py-3 px-4 font-medium text-slate-900">
+                                        <td className="py-3 px-4 font-medium text-slate-900 min-w-[220px]">
                                             {p.especialidade}
                                         </td>
-                                        <td className="py-3 px-4 text-slate-600">{p.dataSolicitacao}</td>
+                                        <td className="py-3 px-4 text-slate-600 whitespace-nowrap tabular-nums">{p.dataSolicitacao}</td>
                                         <td className="py-3 px-4">
                                             <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-blue-700">
                                                 {p.prioridade}

@@ -16,8 +16,8 @@ export default async function ObrasDestaque() {
     return (
         <section className="py-20 bg-white overflow-hidden relative">
             <div className="absolute top-0 right-0 w-96 h-96 bg-blue-50 rounded-full -mr-48 -mt-48 blur-3xl opacity-50 pointer-events-none" />
-            
-            <div className="max-w-[1200px] mx-auto px-6 relative">
+
+            <div className="site-container relative">
                 <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
                     <div>
                         <span className="text-[#01b0ef] font-black text-[10px] uppercase tracking-[0.3em] mb-4 block">Investimento e Progresso</span>
@@ -49,7 +49,7 @@ export default async function ObrasDestaque() {
                                 <div className="p-8 flex-1 flex flex-col">
                                     <h3 className="font-black text-[#0088b9] text-base mb-3 leading-tight group-hover:text-[#01b0ef] transition-colors line-clamp-2">{o.titulo}</h3>
                                     <p className="text-gray-500 text-xs leading-relaxed mb-6 font-medium line-clamp-2">{o.descricao}</p>
-                                    
+
                                     <div className="mt-auto pt-6 border-t border-gray-200/50 flex items-center justify-between">
                                         <div className="flex flex-col">
                                             <span className="text-[8px] font-black text-gray-400 uppercase tracking-widest">Valor Investido</span>

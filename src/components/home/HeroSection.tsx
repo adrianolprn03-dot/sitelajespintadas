@@ -88,7 +88,7 @@ export default function HeroSection({ linksExternos = [] }: HeroSectionProps) {
             <div className="absolute bottom-1/4 right-[-4rem] w-80 h-80 rounded-full bg-amber-400/10 blur-[100px] pointer-events-none z-0" />
 
             {/* Conteúdo Principal */}
-            <div className="relative z-10 w-full max-w-[1240px] mx-auto px-4 sm:px-6 flex flex-col items-center text-center pt-36 md:pt-48 pb-12 md:pb-20 animate-fade-in-up">
+            <div className="site-container relative z-10 flex flex-col items-center text-center pt-36 md:pt-48 pb-12 md:pb-20 animate-fade-in-up">
                 
                 {/* Título em amarelo transparente e tamanho ajustado */}
                 <h1 className="text-4xl sm:text-6xl md:text-7xl font-black text-amber-400/85 leading-tight tracking-tight drop-shadow-[0_4px_20px_rgba(0,0,0,0.85)] max-w-3xl mb-3">

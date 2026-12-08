@@ -38,7 +38,7 @@ export default function VideoHero() {
                 <div className="absolute inset-0 bg-gradient-to-b from-gray-950/40 via-transparent to-gray-950/40" />
             </div>
 
-            <div className="relative z-10 max-w-7xl mx-auto px-6 flex flex-col items-center text-center">
+            <div className="site-container relative z-10 flex flex-col items-center text-center">
                 {/* Badge */}
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}

@@ -8,8 +8,8 @@ export default function AccessibilityToolbar() {
     const { toggleHighContrast, increaseFontSize, decreaseFontSize } = useAccessibility();
 
     return (
-        <div className="bg-gradient-to-r from-[#002654] via-[#003B73] to-[#002654] text-white py-1 w-full border-b border-[#004B87]/60 text-[11px] relative z-[100] px-4 sm:px-6">
-            <div className="max-w-[1280px] mx-auto flex items-center justify-between gap-3">
+        <div className="bg-gradient-to-r from-[#002654] via-[#003B73] to-[#002654] text-white py-1 w-full border-b border-[#004B87]/60 text-[11px] relative z-[100]">
+            <div className="site-container flex items-center justify-between gap-3">
                 {/* Identificação Institucional & Expediente em Azul e Amarelo */}
                 <div className="flex items-center gap-3 font-medium text-sky-100/95">
                     <div className="flex items-center gap-1.5 whitespace-nowrap">

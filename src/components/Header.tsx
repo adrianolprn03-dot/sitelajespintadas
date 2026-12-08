@@ -113,7 +113,7 @@ export default function Header() {
                 <div className="h-[2px] w-full heraldic-stripe" />
 
                 {/* Nível 2: Barra de Navegação Compacta e Proporcional */}
-                <div className="max-w-[1280px] mx-auto h-16 px-4 sm:px-6 flex items-center justify-between gap-3">
+                <div className="site-container h-16 flex items-center justify-between gap-3">
                     {/* LOGO OFICIAL COLORIDA COM BRASÃO DE LAJES PINTADAS */}
                     <Link
                         href="/"

@@ -21,7 +21,7 @@ export default function APrefeituraPage() {
 
             {/* Dados Institucionais / Atendimento */}
             <div className="bg-white border-y border-gray-200 shadow-sm relative z-10">
-                <div className="max-w-5xl mx-auto px-4 py-8">
+                <div className="site-container py-8">
                     <div className="flex flex-col md:flex-row items-center justify-between gap-6">
                         <div className="flex items-center gap-6">
                             <img src={MUNICIPIO.brasaoPath} alt={`Brasão de ${MUNICIPIO.nome}`} className="w-16 h-16 object-contain" />
@@ -45,7 +45,7 @@ export default function APrefeituraPage() {
 
             {/* Cards de navegação */}
             <div className="py-16 bg-gray-50">
-                <div className="max-w-5xl mx-auto px-4">
+                <div className="site-container">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         {[
                             { emoji: "📖", titulo: "História da Cidade", desc: `Conheça a história e as origens de ${MUNICIPIO.nome}, município do ${MUNICIPIO.estado}.`, href: "/a-prefeitura/historia" },

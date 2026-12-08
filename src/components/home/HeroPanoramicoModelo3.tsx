@@ -4,13 +4,13 @@ import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { MUNICIPIO } from "@/config/municipio";
 import { HiMagnifyingGlass } from "react-icons/hi2";
-import { 
-    FaArrowRight, 
-    FaShieldHalved, 
-    FaFileLines, 
-    FaBullhorn, 
-    FaBookOpen, 
-    FaReceipt, 
+import {
+    FaArrowRight,
+    FaShieldHalved,
+    FaFileLines,
+    FaBullhorn,
+    FaBookOpen,
+    FaReceipt,
     FaIdCard,
     FaArrowUpRightFromSquare,
     FaExpand,
@@ -80,7 +80,7 @@ export default function HeroPanoramicoModelo3() {
             .then((data) => {
                 if (Array.isArray(data)) setLinksExternos(data);
             })
-            .catch(() => {});
+            .catch(() => { });
     }, []);
 
     const handleToggleMute = () => {
@@ -104,9 +104,9 @@ export default function HeroPanoramicoModelo3() {
             {/* 1. SEÇÃO PRINCIPAL (SPLIT HERO LIMPO - CONFORME PRANCHA)  */}
             {/* ========================================================= */}
             <section className="bg-white border-b border-[#DDE3EA] py-8 sm:py-12 lg:py-16 relative overflow-hidden">
-                <div className="max-w-[1280px] mx-auto px-4 sm:px-6">
+                <div className="site-container">
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-                        
+
                         {/* Lado Esquerdo: Identidade Cívica, Título, Linha de Apoio e Busca */}
                         <div className="lg:col-span-6 space-y-6 text-left order-1">
                             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-blue-50 border border-blue-200/70 rounded-full text-[11px] font-extrabold text-[#1254A3] uppercase tracking-wider shadow-sm">
@@ -212,7 +212,7 @@ export default function HeroPanoramicoModelo3() {
             {/* ========================================================= */}
             {/* 2. SEIS ATALHOS PRINCIPAIS (DESIGN SYSTEM DA PRANCHA)     */}
             {/* ========================================================= */}
-            <section className="max-w-[1280px] mx-auto px-4 sm:px-6">
+            <section className="site-container">
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
                     {atalhosPrincipais.map((item) => {
                         const override = linksExternos.find(
@@ -227,19 +227,17 @@ export default function HeroPanoramicoModelo3() {
                                 href={finalHref}
                                 target={isExternal ? "_blank" : undefined}
                                 rel={isExternal ? "noopener noreferrer" : undefined}
-                                className={`p-4 sm:p-5 rounded-2xl border transition-all flex flex-col justify-between group shadow-sm hover:shadow-md hover:-translate-y-0.5 ${
-                                    item.destaque
-                                        ? "bg-[#1254A3] text-white border-[#1254A3] shadow-md shadow-[#1254A3]/15"
-                                        : "bg-white text-[#12304A] border-[#DDE3EA] hover:border-[#1254A3]"
-                                }`}
+                                className={`p-4 sm:p-5 rounded-2xl border transition-all flex flex-col justify-between group shadow-sm hover:shadow-md hover:-translate-y-0.5 ${item.destaque
+                                    ? "bg-[#1254A3] text-white border-[#1254A3] shadow-md shadow-[#1254A3]/15"
+                                    : "bg-white text-[#12304A] border-[#DDE3EA] hover:border-[#1254A3]"
+                                    }`}
                             >
                                 <div className="flex items-center justify-between mb-3">
                                     <div
-                                        className={`w-11 h-11 rounded-xl flex items-center justify-center text-xl transition-all ${
-                                            item.destaque
-                                                ? "bg-white/15 text-amber-300"
-                                                : "bg-blue-50 text-[#1254A3] group-hover:bg-[#1254A3] group-hover:text-white"
-                                        }`}
+                                        className={`w-11 h-11 rounded-xl flex items-center justify-center text-xl transition-all ${item.destaque
+                                            ? "bg-white/15 text-amber-300"
+                                            : "bg-blue-50 text-[#1254A3] group-hover:bg-[#1254A3] group-hover:text-white"
+                                            }`}
                                     >
                                         <item.icon />
                                     </div>
@@ -252,25 +250,22 @@ export default function HeroPanoramicoModelo3() {
                                     ) : (
                                         <FaArrowRight
                                             size={10}
-                                            className={`opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all ${
-                                                item.destaque ? "text-amber-300" : "text-[#1254A3]"
-                                            }`}
+                                            className={`opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all ${item.destaque ? "text-amber-300" : "text-[#1254A3]"
+                                                }`}
                                         />
                                     )}
                                 </div>
 
                                 <div>
                                     <span
-                                        className={`block text-xs sm:text-sm font-extrabold font-heading leading-tight mb-1 ${
-                                            item.destaque ? "text-white" : "text-[#12304A]"
-                                        }`}
+                                        className={`block text-xs sm:text-sm font-extrabold font-heading leading-tight mb-1 ${item.destaque ? "text-white" : "text-[#12304A]"
+                                            }`}
                                     >
                                         {item.label}
                                     </span>
                                     <span
-                                        className={`block text-[10px] line-clamp-1 ${
-                                            item.destaque ? "text-white/80" : "text-[#5B738B]"
-                                        }`}
+                                        className={`block text-[10px] line-clamp-1 ${item.destaque ? "text-white/80" : "text-[#5B738B]"
+                                            }`}
                                     >
                                         {item.sublabel}
                                     </span>

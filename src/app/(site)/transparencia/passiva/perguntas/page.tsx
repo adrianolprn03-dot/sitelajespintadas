@@ -49,7 +49,8 @@ export default function SICPerguntasPage() {
                 ]}
             />
 
-            <div className="max-w-[1000px] mx-auto px-6 py-20">
+            <div className="site-container py-20">
+                <div className="max-w-[960px]">
                 <div className="text-center mb-16">
                     <motion.div 
                         initial={{ opacity: 0, y: 20 }}
@@ -135,6 +136,7 @@ export default function SICPerguntasPage() {
                         </div>
                     </div>
                 </div>
+            </div>
             </div>
         </div>
     );
