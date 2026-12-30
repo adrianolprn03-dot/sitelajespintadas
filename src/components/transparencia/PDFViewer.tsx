@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { FaFilePdf, FaDownload, FaTimes } from "react-icons/fa";
+import { useState, useEffect, useMemo } from "react";
+import { FaFilePdf, FaDownload, FaTimes, FaExclamationTriangle } from "react-icons/fa";
 import { motion } from "framer-motion";
 
 interface PDFViewerProps {
@@ -10,60 +10,170 @@ interface PDFViewerProps {
     onClose: () => void;
 }
 
+function safeDecode(value: string): string {
+    try {
+        return decodeURIComponent(value);
+    } catch {
+        return value;
+    }
+}
+
+function encodeSegments(relPath: string): string {
+    return relPath
+        .split("/")
+        .filter(Boolean)
+        .map((seg) => encodeURIComponent(seg))
+        .join("/");
+}
+
+function extractDriveId(rawUrl: string): string | null {
+    if (!rawUrl.includes("drive.google.com") && !rawUrl.includes("docs.google.com")) {
+        return null;
+    }
+    const fileMatch = rawUrl.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+    const idMatch = rawUrl.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+    return fileMatch?.[1] || idMatch?.[1] || null;
+}
+
+function resolveDocumentUrls(rawUrl: string, currentOrigin: string): {
+    viewerTarget: string;
+    downloadTarget: string;
+    isInvalid: boolean;
+} {
+    const trimmed = (rawUrl || "").trim();
+    if (!trimmed) {
+        return { viewerTarget: "", downloadTarget: "", isInvalid: true };
+    }
+
+    if (trimmed.startsWith("data:")) {
+        return { viewerTarget: trimmed, downloadTarget: trimmed, isInvalid: false };
+    }
+
+    const driveId = extractDriveId(trimmed);
+    if (driveId) {
+        return {
+            viewerTarget: `https://drive.google.com/file/d/${driveId}/preview`,
+            downloadTarget: `https://drive.google.com/uc?export=download&id=${driveId}`,
+            isInvalid: false,
+        };
+    }
+
+    let parsed: URL;
+    try {
+        parsed = new URL(trimmed, currentOrigin || "https://lajespintadas.rn.gov.br");
+    } catch {
+        return { viewerTarget: "", downloadTarget: trimmed, isInvalid: true };
+    }
+
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+        return { viewerTarget: "", downloadTarget: trimmed, isInvalid: true };
+    }
+
+    const decodedPath = safeDecode(parsed.pathname);
+    const hostLower = parsed.hostname.toLowerCase();
+    const isSameOrigin = Boolean(currentOrigin) && parsed.origin === currentOrigin;
+    const isLajesHost =
+        hostLower === "lajespintadas.rn.gov.br" ||
+        hostLower.endsWith(".lajespintadas.rn.gov.br");
+
+    // 1. Arquivos legados do WordPress (/wp-content/uploads/...) servidos diretamente de /legacy-uploads/...
+    if ((isSameOrigin || isLajesHost) && decodedPath.includes("wp-content/uploads/")) {
+        const rel = decodedPath.substring(
+            decodedPath.indexOf("wp-content/uploads/") + "wp-content/uploads/".length
+        );
+        const directPath = `/legacy-uploads/${encodeSegments(rel)}`;
+        return {
+            viewerTarget: directPath,
+            downloadTarget: directPath,
+            isInvalid: false,
+        };
+    }
+
+    // 2. Arquivos estáticos em /legacy-uploads/...
+    if ((isSameOrigin || isLajesHost) && decodedPath.startsWith("/legacy-uploads/")) {
+        const rel = decodedPath.slice("/legacy-uploads/".length);
+        const directPath = `/legacy-uploads/${encodeSegments(rel)}`;
+        return {
+            viewerTarget: directPath,
+            downloadTarget: directPath,
+            isInvalid: false,
+        };
+    }
+
+    // 3. Arquivos estáticos na mesma origem (/uploads/..., /docs/...)
+    if (
+        isSameOrigin &&
+        (decodedPath.startsWith("/uploads/") || decodedPath.startsWith("/docs/"))
+    ) {
+        const directPath = `/${encodeSegments(decodedPath)}`;
+        return {
+            viewerTarget: directPath,
+            downloadTarget: directPath,
+            isInvalid: false,
+        };
+    }
+
+    // 4. Arquivos externos (Cloudflare R2, TopSolutions, FEMURN, PNCP, etc.) via proxy inline
+    const fullExternalUrl = parsed.toString();
+    return {
+        viewerTarget: `/api/pdf-proxy?url=${encodeURIComponent(fullExternalUrl)}`,
+        downloadTarget: fullExternalUrl,
+        isInvalid: false,
+    };
+}
+
 export default function PDFViewer({ url, titulo, onClose }: PDFViewerProps) {
     const [viewerUrl, setViewerUrl] = useState<string>("");
+    const [isInvalidUrl, setIsInvalidUrl] = useState<boolean>(false);
+
+    const downloadHref = useMemo(() => {
+        if (url.startsWith("data:")) return viewerUrl;
+        const origin = typeof window !== "undefined" ? window.location.origin : "";
+        return resolveDocumentUrls(url, origin).downloadTarget || url;
+    }, [url, viewerUrl]);
 
     useEffect(() => {
         let objectUrl = "";
-        
-        let targetUrl = url;
-        // Se for link do Google Drive, formata para visualização direta/preview no iframe
-        if (url.includes("drive.google.com")) {
-            const fileMatch = url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
-            const idMatch = url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-            const driveId = fileMatch?.[1] || idMatch?.[1];
-            if (driveId) {
-                targetUrl = `https://drive.google.com/file/d/${driveId}/preview`;
-            }
+        const origin = typeof window !== "undefined" ? window.location.origin : "";
+        const resolved = resolveDocumentUrls(url, origin);
+
+        setIsInvalidUrl(resolved.isInvalid);
+        if (resolved.isInvalid) {
+            setViewerUrl("");
+            return;
         }
 
-        if (targetUrl.startsWith("data:")) {
-            // Decodifica o data URI de forma assíncrona usando o fetch nativo do navegador
-            // Isso é muito mais eficiente em termos de memória e lida corretamente com padding/codificação
-            fetch(targetUrl)
-                .then(res => res.blob())
-                .then(blob => {
+        if (resolved.viewerTarget.startsWith("data:")) {
+            fetch(resolved.viewerTarget)
+                .then((res) => res.blob())
+                .then((blob) => {
                     objectUrl = URL.createObjectURL(blob);
                     setViewerUrl(objectUrl);
                 })
-                .catch(error => {
+                .catch((error) => {
                     console.error("Erro ao converter data URI para Blob:", error);
-                    // Tenta o fallback síncrono clássico em caso de erro no fetch
                     try {
-                        const parts = targetUrl.split(',');
-                        const base64Clean = parts[1].replace(/\s/g, ''); // remove espaços e quebras
+                        const parts = resolved.viewerTarget.split(",");
+                        const base64Clean = parts[1].replace(/\s/g, "");
                         const byteString = atob(base64Clean);
                         const mimeString = parts[0].match(/:(.*?);/)?.[1] || "application/pdf";
-                        
+
                         const ab = new ArrayBuffer(byteString.length);
                         const ia = new Uint8Array(ab);
                         for (let i = 0; i < byteString.length; i++) {
                             ia[i] = byteString.charCodeAt(i);
                         }
-                        
+
                         const blob = new Blob([ab], { type: mimeString });
                         objectUrl = URL.createObjectURL(blob);
                         setViewerUrl(objectUrl);
                     } catch (fallbackError) {
                         console.error("Erro no fallback do atob:", fallbackError);
-                        // NUNCA mandar data: URL para o pdf-proxy para evitar URI_TOO_LONG
-                        setViewerUrl(targetUrl);
+                        setViewerUrl(resolved.viewerTarget);
                     }
                 });
-        } else if (url.includes("drive.google.com")) {
-            setViewerUrl(targetUrl);
         } else {
-            setViewerUrl(`/api/pdf-proxy?url=${encodeURIComponent(targetUrl)}`);
+            setViewerUrl(resolved.viewerTarget);
         }
 
         return () => {
@@ -74,7 +184,9 @@ export default function PDFViewer({ url, titulo, onClose }: PDFViewerProps) {
     }, [url]);
 
     useEffect(() => {
-        const handler = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+        const handler = (e: KeyboardEvent) => {
+            if (e.key === "Escape") onClose();
+        };
         document.addEventListener("keydown", handler);
         document.body.style.overflow = "hidden";
         return () => {
@@ -112,27 +224,18 @@ export default function PDFViewer({ url, titulo, onClose }: PDFViewerProps) {
                     </div>
 
                     <div className="flex items-center gap-2 shrink-0">
-                        <a
-                            href={
-                                url.startsWith("data:") 
-                                    ? viewerUrl 
-                                    : url.includes("drive.google.com") 
-                                        ? (() => {
-                                            const fileMatch = url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
-                                            const idMatch = url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-                                            const driveId = fileMatch?.[1] || idMatch?.[1];
-                                            return driveId ? `https://drive.google.com/uc?export=download&id=${driveId}` : url;
-                                          })()
-                                        : url
-                            }
-                            download={url.startsWith("data:") ? `${titulo}.pdf` : undefined}
-                            target={url.startsWith("data:") ? undefined : "_blank"}
-                            rel={url.startsWith("data:") ? undefined : "noopener noreferrer"}
-                            className="flex items-center gap-2 px-4 py-2.5 bg-primary-600 text-white rounded-xl text-xs font-bold hover:bg-primary-700 transition-colors shadow-lg shadow-primary-600/20"
-                        >
-                            <FaDownload size={12} />
-                            <span className="hidden sm:inline">Baixar PDF</span>
-                        </a>
+                        {!isInvalidUrl && (
+                            <a
+                                href={downloadHref}
+                                download={url.startsWith("data:") ? `${titulo}.pdf` : undefined}
+                                target={url.startsWith("data:") ? undefined : "_blank"}
+                                rel={url.startsWith("data:") ? undefined : "noopener noreferrer"}
+                                className="flex items-center gap-2 px-4 py-2.5 bg-primary-600 text-white rounded-xl text-xs font-bold hover:bg-primary-700 transition-colors shadow-lg shadow-primary-600/20"
+                            >
+                                <FaDownload size={12} />
+                                <span className="hidden sm:inline">Baixar PDF</span>
+                            </a>
+                        )}
                         <button
                             onClick={onClose}
                             className="w-9 h-9 flex items-center justify-center rounded-xl bg-slate-100 text-slate-500 hover:bg-red-100 hover:text-red-500 transition-colors"
@@ -142,14 +245,28 @@ export default function PDFViewer({ url, titulo, onClose }: PDFViewerProps) {
                     </div>
                 </div>
 
-                {/* Iframe do PDF */}
+                {/* Área do documento */}
                 <div className="flex-1 relative bg-slate-200">
-                    <iframe
-                        src={viewerUrl}
-                        className="absolute inset-0 w-full h-full border-0"
-                        title={titulo}
-                        allowFullScreen
-                    />
+                    {isInvalidUrl ? (
+                        <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-slate-50">
+                            <div className="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center mb-3">
+                                <FaExclamationTriangle size={20} />
+                            </div>
+                            <p className="text-sm font-bold text-slate-800 mb-1">
+                                Documento indisponível para visualização
+                            </p>
+                            <p className="text-xs text-slate-500 max-w-md">
+                                O endereço do arquivo cadastrado para este registro está incompleto ou inválido.
+                            </p>
+                        </div>
+                    ) : viewerUrl ? (
+                        <iframe
+                            src={viewerUrl}
+                            className="absolute inset-0 w-full h-full border-0"
+                            title={titulo}
+                            allowFullScreen
+                        />
+                    ) : null}
                 </div>
             </motion.div>
         </motion.div>
