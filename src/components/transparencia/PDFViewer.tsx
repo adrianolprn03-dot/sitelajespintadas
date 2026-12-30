@@ -19,9 +19,11 @@ export default function PDFViewer({ url, titulo, onClose }: PDFViewerProps) {
         let targetUrl = url;
         // Se for link do Google Drive, formata para visualização direta/preview no iframe
         if (url.includes("drive.google.com")) {
-            const match = url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
-            if (match && match[1]) {
-                targetUrl = `https://drive.google.com/file/d/${match[1]}/preview`;
+            const fileMatch = url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+            const idMatch = url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+            const driveId = fileMatch?.[1] || idMatch?.[1];
+            if (driveId) {
+                targetUrl = `https://drive.google.com/file/d/${driveId}/preview`;
             }
         }
 
@@ -59,12 +61,7 @@ export default function PDFViewer({ url, titulo, onClose }: PDFViewerProps) {
                     }
                 });
         } else if (url.includes("drive.google.com")) {
-            const match = url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
-            if (match && match[1]) {
-                setViewerUrl(`https://drive.google.com/file/d/${match[1]}/preview`);
-            } else {
-                setViewerUrl(url);
-            }
+            setViewerUrl(targetUrl);
         } else {
             setViewerUrl(`/api/pdf-proxy?url=${encodeURIComponent(targetUrl)}`);
         }
@@ -121,8 +118,10 @@ export default function PDFViewer({ url, titulo, onClose }: PDFViewerProps) {
                                     ? viewerUrl 
                                     : url.includes("drive.google.com") 
                                         ? (() => {
-                                            const match = url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
-                                            return match && match[1] ? `https://drive.google.com/uc?export=download&id=${match[1]}` : url;
+                                            const fileMatch = url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+                                            const idMatch = url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+                                            const driveId = fileMatch?.[1] || idMatch?.[1];
+                                            return driveId ? `https://drive.google.com/uc?export=download&id=${driveId}` : url;
                                           })()
                                         : url
                             }
